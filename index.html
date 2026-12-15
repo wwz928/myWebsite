@@ -1,91 +1,63 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="一个记录技术、创意与日常探索的个人网站。">
-  <meta name="theme-color" content="#0b1020">
-  <title>我的数字空间</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SnowmanLab · 小雪人</title>
+  <meta name="description" content="小雪人的个人空间，记录 F1 赛事、影像创作和实用工具。">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
 </head>
-<body>
-  <header>
-    <div class="wrap">
-      <nav aria-label="主导航">
-        <a class="brand" href="#home"><span class="logo">M</span><span>我的数字空间</span></a>
-        <div class="navlinks">
-          <a href="#projects">探索方向</a>
-          <a href="#about">关于本站</a>
-          <a href="#contact">联系</a>
-        </div>
-      </nav>
+<body id="home">
+<header>
+  <nav class="wrap">
+    <a class="brand" href="#home"><i class="snow"></i>SnowmanLab <small>小雪人</small></a>
+    <a href="#home">首页</a><a href="#projects">探索</a><a href="#about">关于我</a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="label">PERSONAL DIGITAL SPACE</div>
+      <h1>保持好奇，<br><em>持续创造。</em></h1>
+      <p>记录技术探索、影像创作与热爱。</p>
+      <div class="actions"><a href="#projects">探索内容　→</a><a href="#about">关于本站</a></div>
     </div>
-  </header>
-
-  <main>
-    <section class="wrap hero" id="home">
-      <div>
-        <div class="eyebrow">WELCOME TO MY SPACE</div>
-        <h1>保持好奇，<br><span>持续创造。</span></h1>
-        <p class="lead">这里是我的个人网站，也是一个持续生长的数字空间。记录技术探索、创意灵感，以及每一次值得留下的尝试。</p>
-        <div class="actions">
-          <a class="btn primary" href="#projects">开始探索&nbsp; →</a>
-          <a class="btn" href="#about">了解本站</a>
-          <a class="btn" href="https://www.formula1.com/" target="_blank" rel="noopener noreferrer" aria-label="F1 官网（在新标签页打开）">F1 官网&nbsp; ↗</a>
-        </div>
-      </div>
-      <div class="visual" aria-label="抽象渐变装饰图形">
-        <span class="float f1">✦ 创意与灵感</span>
-        <span class="float f2">⌘ 技术与实践</span>
-        <span class="float f3">∞ 不断探索</span>
-        <div class="orb"></div>
-      </div>
-    </section>
-
-    <section class="wrap" id="projects">
-      <div class="section-head">
-        <div><div class="eyebrow">WHAT I'M EXPLORING</div><h2>探索方向</h2></div>
-        <p>把兴趣变成可以实践的东西。</p>
-      </div>
-      <div class="cards">
-        <article class="card">
-          <div class="icon">⌘</div>
-          <h3>科技与编程</h3>
-          <p>探索网站开发、软件工具与新技术，用代码解决真实问题。</p>
-        </article>
-        <article class="card">
-          <div class="icon">◈</div>
-          <h3>数码与硬件</h3>
-          <p>关注电脑、手机、影像设备和智能硬件，研究技术背后的原理。</p>
-        </article>
-        <article class="card">
-          <div class="icon">◎</div>
-          <h3>影像与创作</h3>
-          <p>记录生活中的灵感，尝试摄影、视频与不同形式的数字表达。</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="wrap about" id="about">
-      <div>
-        <div class="eyebrow">ABOUT THIS SITE</div>
-        <h2>关于这个小站</h2>
-      </div>
-      <div class="about-panel">
-        <p>这是一个从零开始搭建的个人主页。目前它是一个简单的展示页面，未来可以逐渐加入项目作品、学习笔记、文章、图片集，甚至自己的小工具。</p>
-        <div class="tags">
-          <span class="tag">持续学习</span><span class="tag">动手实践</span><span class="tag">记录灵感</span><span class="tag">保持好奇</span>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer id="contact">
-    <div class="wrap">
-      <span>© <span id="year"></span> 我的数字空间</span>
-      <span>Built with curiosity · Hosted on Cloudflare</span>
+    <div class="race" role="img" aria-label="夜间赛道上的银黑色方程式赛车"></div>
+  </section>
+  <section id="projects">
+    <h2>探索方向 <small>EXPLORE</small></h2>
+    <div class="grid">
+      <a class="card f1" href="https://www.formula1.com/" target="_blank" rel="noopener noreferrer" aria-label="F1 赛事，在新标签页打开 F1 官网">
+        <div class="cover"></div>
+        <h3><svg viewBox="0 0 24 24"><path d="M4 21V4c6-5 10 4 16-1v11c-6 5-10-4-16 1"/></svg>F1 赛事</h3>
+        <p>前往 F1 官网，查看赛历、积分榜和围场新闻。</p><span>↗</span>
+      </a>
+      <article class="card photo">
+        <div class="cover"></div>
+        <h3><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>影像创作</h3>
+        <p>用照片和短片，记录旅途风景与日常片段。</p>
+      </article>
+      <article class="card tools">
+        <div class="cover"><svg viewBox="0 0 64 64"><rect x="5" y="19" width="54" height="36" rx="5"/><path d="M22 19v-6q0-4 4-4h12q4 0 4 4v6M5 33h54M19 29v9m26-9v9"/></svg></div>
+        <h3><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 17.5h7M17.5 14v7"/></svg>工具箱</h3>
+        <p>收集平时常用的在线工具和自己写的小程序。</p>
+      </article>
+      <div class="empty" aria-hidden="true"></div>
     </div>
-  </footer>
-    <script src="main.js" defer></script>
+  </section>
+  <details id="about"><summary>关于我</summary><p>你好，我是小雪人。喜欢看 F1、拍照片，也在学习编程。SnowmanLab 是我用来分享作品和尝试新想法的个人网站。</p></details>
+</main>
+<footer id="contact"><div class="wrap"><b>SnowmanLab</b> © <span id="year"></span> 小雪人</div></footer>
+<script>
+  function showAbout() {
+    if (location.hash === '#about') document.getElementById('about').open = true;
+  }
+  window.addEventListener('hashchange', showAbout);
+  document.querySelectorAll('a[href="#about"]').forEach(link => link.addEventListener('click', () => {
+    document.getElementById('about').open = true;
+  }));
+  showAbout();
+</script>
 </body>
 </html>
