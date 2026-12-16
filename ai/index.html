@@ -65,8 +65,22 @@ nav{height:58px;gap:10px;font-size:14px}nav b{font-size:18px}nav span{display:no
 .intro p{max-width:none;font-size:15px}h1{margin:7px 0}.intro a{margin-top:14px}
 .grid{gap:10px}.caption{padding:10px}.caption strong,.caption span{font-size:16px}.caption p,section span{font-size:12px}.logo{aspect-ratio:1.55}.logo svg{width:36%}h2{font-size:21px}}
 #rankings{margin-top:42px;scroll-margin-top:20px}.intro div a{display:inline-block;padding:11px 15px}.intro div a+a{background:#d9f6f5;color:#103c45;margin-left:5px}.rank{display:flex;flex-direction:column;background:linear-gradient(145deg,#142b3e,#0c1926)}.rank svg{width:27px;stroke:#62edef;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none}.rank strong{width:100%;margin:14px 0 4px}.rank b{margin:auto 18px 16px;padding-top:12px;border-top:1px solid #314354;font:13px Arial;color:#89dede}.hint{font-size:13px;color:#aebdce;margin-top:16px}@media(max-width:700px){.rank b{margin: auto 10px 12px}.intro div a{font-size:14px;padding:10px}.rank strong{font-size:17px}}
-</style></head>
-<body><header><nav class="wrap"><a href="/"><b>SnowmanLab</b></a><span>AI 导航</span><a href="/#projects">← 返回首页</a></nav></header>
+</style><style>
+#page-load{position:fixed;inset:0 0 auto;height:3px;z-index:9999;pointer-events:none;overflow:hidden;transition:opacity .25s;animation:load-limit 12s forwards}
+#page-load::after{content:"";display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,#67dbff,#e3fbff,transparent);animation:ice-slide 1.1s ease-in-out infinite}
+@keyframes ice-slide{from{transform:translateX(-100%)}to{transform:translateX(225%)}}
+@keyframes load-limit{99%,100%{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#page-load{display:none}}
+</style>
+<script>
+window.addEventListener('load', () => {
+  const bar = document.getElementById('page-load');
+  bar.style.opacity = '0';
+  setTimeout(() => bar.remove(), 300);
+}, {once:true});
+</script>
+</head>
+<body><div id="page-load" aria-hidden="true"></div><header><nav class="wrap"><a href="/"><b>SnowmanLab</b></a><span>AI 导航</span><a href="/#projects">← 返回首页</a></nav></header>
 <main class="wrap">
 <div class="hero"><div class="intro"><small>SNOWMANLAB / AI HUB</small><h1>AI 导航</h1><p>读论文、写代码，或是找点创作灵感。选一个 AI 助手，开始对话。</p><div><a href="#models">选择助手 ↓</a> <a href="#rankings">看榜单 ↓</a></div></div></div>
 <section id="models"><h2>AI 助手</h2><span>点击卡片，在新标签页打开官网 ↗</span></section>
