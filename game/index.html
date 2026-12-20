@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/logo.svg" type="image/svg+xml"><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#113e54,transparent 55%),#070e1c;color:#f3faff;font:16px/1.6 Arial,"Microsoft YaHei",sans-serif;min-height:100vh}main,nav{width:min(1120px,92%);margin:auto}nav,nav a{display:flex;align-items:center;gap:10px}nav{justify-content:space-between;padding:18px 0;border-bottom:1px solid #ffffff29}a{color:inherit;text-decoration:none}h1{font-size:clamp(38px,7vw,86px);line-height:1.1;margin:55px 0 24px;letter-spacing:-.04em}small{color:#76e8fe;font:bold 13px monospace;letter-spacing:.12em}main{padding-bottom:60px}
+</style><title>游戏中心 · SnowmanLab</title><style>
+body{background:#09061a radial-gradient(ellipse at 75% 45%,#51104d,transparent 60%);isolation:isolate;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),radial-gradient(circle at 78% 78%,#ff357b 0,#ff5765 12vw,transparent 12.2vw)}
+body:after{content:"";position:fixed;left:-50%;width:200%;bottom:0;height:23vh;transform-origin:bottom;transform:perspective(200px) rotateX(55deg);background:linear-gradient(#e64cef88 1px,transparent 1px),linear-gradient(90deg,#bb42fa88 1px,transparent 1px),#11091e;background-size:68px 36px;z-index:-1}
+h1{font-style:italic;text-shadow:4px 1px #fc128c,-3px -1px cyan}
+@media(prefers-reduced-motion:no-preference){h1{animation:glitch 5s steps(1) infinite}}
+@keyframes glitch{93%,97%{transform:skew(-5deg);text-shadow:10px -4px #ff009a,-8px 3px cyan}94%,98%{transform:none}}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;margin-top:24px}
+.platform{background:#100c26cc;border:1px solid #fff3;border-top:3px solid var(--c);padding:20px 16px;border-radius:5px 5px 22px;box-shadow:0 0 22px #fb00841a}
+.platform b{display:block;font-size:23px;margin:38px 0 10px}.platform small{color:var(--c)}.platform span{color:#ccc2e2;font-size:14px}
+</style><style>
+:is(.card,.platform,.driver,.model,.tile){position:relative;isolation:isolate;transition:transform .18s,border-color .2s;backdrop-filter:blur(16px)}
+#home .card{background:linear-gradient(140deg,#132e43af,#051120bd);border-color:#ffffff38}
+.brand .snow{background:url(/logo.svg) center/contain no-repeat}
+#home .card>span{position:absolute;right:18px;bottom:6px;font-size:23px}
+.game .cover{display:grid;place-items:center;background:repeating-linear-gradient(0deg,#0002 0 2px,transparent 2px 5px),linear-gradient(135deg,#23044a,#992574,#062e58);font:bold italic 40px monospace;text-shadow:3px 0 #ff0088,-3px 0 cyan}
+@media(min-width:1100px){#home .grid{grid-template-columns:repeat(5,1fr)}}
+@media(hover:hover){
+:is(.card,.platform,.driver,.model,.tile):hover{border-color:#91eeff;box-shadow:0 14px 34px #0004}
+:is(.card,.platform,.driver,.model,.tile):hover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle 160px at var(--mx) var(--my),#affaff35,transparent);z-index:3}
+}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+ const motion=matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)');
+ document.querySelectorAll('.card,.platform,.driver,.model,.tile').forEach(el=>{
+ el.onpointermove=e=>{
+ if(e.pointerType!=='mouse')return;
+ const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+'px');
+ if(motion.matches)el.style.transform='perspective(850px) translateY(-4px) rotateX('+(4-y/r.height*8)+'deg) rotateY('+(x/r.width*8-4)+'deg)'
+ };
+ el.onpointerleave=()=>el.style.transform='';
+ });
+});
+</script></head><body><nav><a href="/"><img width="36" src="/logo.svg" alt=""><b>SnowmanLab</b></a><a href="/#projects">← 返回首页</a></nav><main><h1>GAME CENTER</h1><small>游戏中心　 //　平台导航</small><section><a class="platform" style="--c:#66cbff" href="https://store.steampowered.com/" target="_blank" rel="noopener"><small>01　↗</small><b>Steam</b><span>游戏商店</span></a><a class="platform" style="--c:#ff76cd" href="https://store.epicgames.com/zh-CN/" target="_blank" rel="noopener"><small>02　↗</small><b>Epic Games</b><span>商城与免费游戏</span></a><a class="platform" style="--c:#84ff99" href="https://www.xbox.com/zh-CN/" target="_blank" rel="noopener"><small>03　↗</small><b>Xbox</b><span>主机与 Game Pass</span></a><a class="platform" style="--c:#ff656f" href="https://www.nintendo.com/hk/" target="_blank" rel="noopener"><small>04　↗</small><b>Switch</b><span>任天堂香港官网</span></a><a class="platform" style="--c:#809aff" href="https://www.playstation.com/zh-hans-hk/" target="_blank" rel="noopener"><small>05　↗</small><b>PlayStation</b><span>游戏与主机</span></a></section></main></body></html>
