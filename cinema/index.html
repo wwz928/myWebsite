@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>影视放映室 · SnowmanLab</title>
+<style>*{box-sizing:border-box}
+:root{--paper:#eee9df;--line:#393935;--ink:#b7b5ad;--accent:#e6ae77;--serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif}
+body{margin:0;background:#151614;color:var(--paper);font:15px/1.8 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+nav,main,footer{width:min(1110px,90%);margin:auto}
+nav,aside,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{text-decoration:none;color:inherit}nav{height:74px}nav a:first-child{display:flex;align-items:center;gap:10px;font:bold italic 21px Georgia,serif}
+nav a:last-child,footer{color:var(--ink);font-size:13px}
+header{position:relative;isolation:isolate;overflow:hidden;padding:clamp(26px,5vw,68px);background:#151614;border-block:1px solid #46443d}
+header svg,header:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+header svg{filter:grayscale(1) sepia(.48) contrast(1.16) brightness(.86)}
+header:after{content:"";background:linear-gradient(90deg,#101310f5,#11141099 38%,transparent 74%),radial-gradient(ellipse,transparent 55%,#100f0d66);z-index:-1}
+header small{font:italic 19px Georgia,serif;color:#e1c59e}
+h1{font:500 clamp(38px,5.7vw,76px)/1.3 var(--serif);letter-spacing:.08em;margin:10px 0 18px;text-shadow:0 2px 12px #0005}
+header a{font-size:14px;border-bottom:1px solid #f6ebd68c;padding-bottom:6px}
+aside{padding:32px 0 14px;border-bottom:1px solid #77746b}
+h2{font:600 22px var(--serif);margin:0;letter-spacing:.06em}
+button{background:none;border:none;cursor:pointer;color:var(--ink);font:inherit;padding:4px 0}
+#tabs{display:flex;gap:clamp(16px,3vw,34px)}
+#tabs button{border-bottom:2px solid transparent}
+#tabs button[aria-pressed=true]{border-color:var(--accent)}
+button:hover,button[aria-pressed=true],a:hover,h3 b{color:var(--accent)}
+section{display:grid;grid-template-columns:1fr 1fr;column-gap:5%;counter-reset:item}
+article{position:relative;border-bottom:1px solid var(--line);counter-increment:item}
+article a{display:block;padding:25px 0 22px}
+article small{font-size:13px;color:#c9b59d;letter-spacing:.06em}
+article small:before{content:counter(item,decimal-leading-zero);font:italic 17px Georgia;display:inline-block;margin-right:14px;color:var(--accent)}
+article button{position:absolute;right:0;top:15px;font-size:23px;width:44px;height:44px}
+h3{font:normal clamp(24px,2.5vw,32px)/1.3 var(--serif);margin:10px 0 6px}
+h3 b{font:normal 17px Arial;vertical-align:middle}
+p{color:var(--ink);margin:0 0 10px;font-size:14px}
+article span{font:13px Georgia,serif;letter-spacing:.05em;color:#aba99f}
+footer{padding:26px 0 36px;font-size:12px}
+section>p{padding-top:30px}
+@media(max-width:720px){section{grid-template-columns:1fr}header svg{width:145%;left:-40%}header{padding:52px 20px}header:after{background:linear-gradient(90deg,#101310ed,transparent)}h1{font-size:clamp(30px,8vw,45px)}nav{height:64px}aside{padding-top:22px}article a{padding:19px 0}article button{top:10px}}
+</style></head><body>
+<nav><a href="https://snowmanlab.pages.dev/"><img src="https://snowmanlab.pages.dev/logo.svg" alt="" width="34" onerror="this.hidden=true">SnowmanLab</a><a href="https://snowmanlab.pages.dev/#projects">← 返回首页</a></nav>
+<main><header>
+<svg viewBox="0 0 1160 350" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#25203e"/><stop offset=".32" stop-color="#955274"/><stop offset=".65" stop-color="#ff965f"/><stop offset="1" stop-color="#ffd990"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop stop-color="#e38977"/><stop offset="1" stop-color="#292044"/></linearGradient><filter id="grain"><feTurbulence baseFrequency=".6" numOctaves="3"/></filter></defs>
+<path fill="url(#sky)" d="M0 0H1160V242H0Z"/><circle cx="875" cy="160" r="86" fill="#ffdf9c"/>
+<path fill="#ae5264" d="M0 175L530 119 633 161 700 141 795 194 848 186 905 201 1000 151 1160 116V240H0"/>
+<path fill="#6b3958" d="M0 97L455 91 520 131 566 115 621 164 693 183 741 179 839 220 931 207 999 170 1050 163 1160 93V244H0"/>
+<path fill="#382440" d="M0 80L526 173 604 180 688 214 780 226 813 240H0M1160 142L1120 169 1043 181 980 217 903 240H1160"/>
+<path fill="url(#water)" d="M0 236H1160V350H0Z"/>
+<path stroke="#ffdb91" opacity="0.85" d="M870 237h10"/><path stroke="#ffdb91" opacity="0.8357142857142857" d="M846.5002252493338 239.2h11"/><path stroke="#ffdb91" opacity="0.8214285714285714" d="M868.7964198863207 241.4h12"/><path stroke="#ffdb91" opacity="0.8071428571428572" d="M891.4979727824672 243.6h13"/><path stroke="#ffdb91" opacity="0.7928571428571428" d="M868.4071442774245 245.8h14"/><path stroke="#ffdb91" opacity="0.7785714285714286" d="M844.5056310127518 248h15"/><path stroke="#ffdb91" opacity="0.7642857142857142" d="M866.3893234574488 250.2h16"/><path stroke="#ffdb91" opacity="0.75" d="M889.4889636473569 252.4h17"/><path stroke="#ffdb91" opacity="0.7357142857142857" d="M866.8141609628742 254.6h18"/><path stroke="#ffdb91" opacity="0.7214285714285714" d="M842.5182428137139 256.8h19"/><path stroke="#ffdb91" opacity="0.7071428571428571" d="M863.9824184040434 259h20"/><path stroke="#ffdb91" opacity="0.6928571428571428" d="M887.4727501686423 261.2h21"/><path stroke="#ffdb91" opacity="0.6785714285714286" d="M865.2209225043594 263.4h22"/><path stroke="#ffdb91" opacity="0.6642857142857143" d="M840.5380566998999 265.6h23"/><path stroke="#ffdb91" opacity="0.6499999999999999" d="M861.5758322431107 267.8h24"/><path stroke="#ffdb91" opacity="0.6357142857142857" d="M885.4493374273475 270h25"/><path stroke="#ffdb91" opacity="0.6214285714285714" d="M863.627301429848 272.2h26"/><path stroke="#ffdb91" opacity="0.6071428571428571" d="M838.5650664619806 274.4h27"/><path stroke="#ffdb91" opacity="0.5928571428571429" d="M859.1696923917215 276.6h28"/><path stroke="#ffdb91" opacity="0.5785714285714285" d="M883.4187327606205 278.8h29"/><path stroke="#ffdb91" opacity="0.5642857142857143" d="M862.0331703872132 281h30"/><path stroke="#ffdb91" opacity="0.55" d="M836.5992636355636 283.2h31"/><path stroke="#ffdb91" opacity="0.5357142857142857" d="M856.7641261270809 285.4h32"/><path stroke="#ffdb91" opacity="0.5214285714285714" d="M881.3809457594346 287.6h33"/><path stroke="#ffdb91" opacity="0.5071428571428571" d="M860.4384021841436 289.8h34"/><path stroke="#ffdb91" opacity="0.4928571428571428" d="M834.6406375038463 292h35"/><path stroke="#ffdb91" opacity="0.47857142857142854" d="M854.3592605466417 294.2h36"/><path stroke="#ffdb91" opacity="0.46428571428571425" d="M879.3359882655823 296.4h37"/><path stroke="#ffdb91" opacity="0.44999999999999996" d="M858.8428698280026 298.6h38"/><path stroke="#ffdb91" opacity="0.43571428571428567" d="M832.6891751009739 300.8h39"/><path stroke="#ffdb91" opacity="0.42142857142857143" d="M851.9552225282746 303h40"/><path stroke="#ffdb91" opacity="0.40714285714285714" d="M877.2838743679648 305.2h41"/><path stroke="#ffdb91" opacity="0.39285714285714285" d="M857.246446565626 307.4h42"/><path stroke="#ffdb91" opacity="0.37857142857142856" d="M830.7448612161028 309.6h43"/><path stroke="#ffdb91" opacity="0.36428571428571427" d="M849.5521386905066 311.8h44"/><path stroke="#ffdb91" opacity="0.35" d="M875.2246203981762 314h45"/><path stroke="#ffdb91" opacity="0.33571428571428574" d="M855.6490059230442 316.2h46"/><path stroke="#ffdb91" opacity="0.3214285714285714" d="M828.8076783981678 318.4h47"/><path stroke="#ffdb91" opacity="0.30714285714285716" d="M847.1501353528408 320.6h48"/><path stroke="#ffdb91" opacity="0.2928571428571428" d="M873.1582449253858 322.8h49"/><path stroke="#ffdb91" opacity="0.2785714285714286" d="M854.0504217451172 325h50"/><path stroke="#ffdb91" opacity="0.26428571428571423" d="M826.8776069613505 327.2h51"/><path stroke="#ffdb91" opacity="0.25" d="M844.7493384961707 329.4h52"/><path stroke="#ffdb91" opacity="0.23571428571428565" d="M871.0847687505187 331.6h53"/><path stroke="#ffdb91" opacity="0.22142857142857142" d="M852.4505682350689 333.8h54"/><path stroke="#ffdb91" opacity="0.20714285714285707" d="M824.9546249912485 336h55"/><path stroke="#ffdb91" opacity="0.19285714285714284" d="M842.349873723299 338.2h56"/><path stroke="#ffdb91" opacity="0.1785714285714286" d="M869.0042148997376 340.4h57"/><path stroke="#ffdb91" opacity="0.16428571428571426" d="M850.8493199939098 342.6h58"/><path stroke="#ffdb91" opacity="0.15000000000000002" d="M823.0387083517434 344.8h59"/><path stroke="#ffdb91" opacity="0.13571428571428568" d="M839.9518662195767 347h60"/><path stroke="#ffdb91" opacity="0.12142857142857144" d="M866.9166086172257 349.2h61"/>
+<path fill="#16152b" d="M0 145L545 210 601 239 718 260 572 269 746 293 797 350H0M1160 211L1090 230 1010 255 1140 261 945 309 889 350H1160"/>
+<g stroke="#311e38" fill="none" stroke-width="2"><path d="M744 99q8-1 13 6 3-9 13-11M778 77q6 0 9 5 3-6 9-6M713 120q6-1 10 4 3-6 8-7"/></g>
+<path filter="url(#grain)" opacity=".28" d="M0 0H1160V350H0Z"/></svg>
+<small>Snowman Cinema</small><h1>影视放映室</h1><a href="#sites">浏览站点　↓</a></header>
+<aside id="sites"><h2>种子站导航</h2><div id="tabs"></div></aside><section></section>
+</main><footer><span>SnowmanLab　/　CINEMA</span><span>外部站点在新标签页打开，请仅下载有权使用的内容。</span></footer>
+<script>
+const data=[
+['电影','PD','Public Domain Torrents','按类型浏览公版老电影，适合找黑白片、科幻和西部片。','www.publicdomaintorrents.info/site2/','#ffc08e','经典电影'],
+['电影','IA','Internet Archive','电影、纪录片与历史影像，部分条目提供 Torrent 下载。','archive.org/details/movies','#a8cdf7','影像档案'],
+['动漫','N','Nyaa','按片名、字幕语言和发布组筛选动画种子。','nyaa.si/?f=0&c=1_0','#b9a3ff','动画索引'],
+['动漫','花','动漫花园','浏览中文发布组更新，查找当季新番与合集。','share.dmhy.org/','#fba9bc','字幕组发布']];
+let fav=new Set(),tab='全部';try{fav=new Set(JSON.parse(localStorage.cinemaFav||'[]'))}catch{}
+function draw(){
+const t=document.querySelector('#tabs'),s=document.querySelector('section');t.replaceChildren();s.replaceChildren();
+for(const n of ['全部','电影','动漫','收藏']){
+const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',n===tab);b.onclick=()=>{tab=n;draw()};t.append(b)}
+for(const [type,mark,name,desc,url,c,tag] of data){
+const saved=fav.has(name);
+if(tab!=='全部'&&(tab==='收藏'?!saved:tab!==type))continue;
+const el=document.createElement('article');
+el.innerHTML='<a target="_blank" rel="noopener noreferrer" href="https://'+url+'"><small>'+type+'　/　'+tag+'</small><h3>'+name+' <b>↗</b></h3><p>'+desc+'</p><span>'+url.split('/')[0]+'</span></a>';
+const b=document.createElement('button');b.textContent=saved?'★':'☆';b.setAttribute('aria-label',(saved?'取消收藏':'收藏')+name);b.setAttribute('aria-pressed',saved);b.onclick=()=>{saved?fav.delete(name):fav.add(name);try{localStorage.cinemaFav=JSON.stringify([...fav])}catch{}draw()};el.append(b);s.append(el)}
+if(!s.children.length)s.innerHTML='<p>点击站点右上角的 ☆，把常用入口留在这里。</p>'
+}draw()
+</script></body></html>
