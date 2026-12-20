@@ -41,7 +41,32 @@ window.addEventListener('load', () => {
   setTimeout(() => bar.remove(), 300);
 }, {once:true});
 </script>
-</head>
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><style>
+:is(.card,.platform,.driver,.model,.tile){position:relative;isolation:isolate;transition:transform .18s,border-color .2s;backdrop-filter:blur(16px)}
+#home .card{background:linear-gradient(140deg,#132e43af,#051120bd);border-color:#ffffff38}
+.brand .snow{background:url(/logo.svg) center/contain no-repeat}
+#home .card>span{position:absolute;right:18px;bottom:6px;font-size:23px}
+.game .cover{display:grid;place-items:center;background:repeating-linear-gradient(0deg,#0002 0 2px,transparent 2px 5px),linear-gradient(135deg,#23044a,#992574,#062e58);font:bold italic 40px monospace;text-shadow:3px 0 #ff0088,-3px 0 cyan}
+@media(min-width:1100px){#home .grid{grid-template-columns:repeat(5,1fr)}}
+@media(hover:hover){
+:is(.card,.platform,.driver,.model,.tile):hover{border-color:#91eeff;box-shadow:0 14px 34px #0004}
+:is(.card,.platform,.driver,.model,.tile):hover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle 160px at var(--mx) var(--my),#affaff35,transparent);z-index:3}
+}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+ const motion=matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)');
+ document.querySelectorAll('.card,.platform,.driver,.model,.tile').forEach(el=>{
+ el.onpointermove=e=>{
+ if(e.pointerType!=='mouse')return;
+ const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+'px');
+ if(motion.matches)el.style.transform='perspective(850px) translateY(-4px) rotateX('+(4-y/r.height*8)+'deg) rotateY('+(x/r.width*8-4)+'deg)'
+ };
+ el.onpointerleave=()=>el.style.transform='';
+ });
+});
+</script></head>
 <body id="home"><div id="page-load" aria-hidden="true"></div>
 <header>
   <nav class="wrap">
@@ -72,20 +97,16 @@ window.addEventListener('load', () => {
         <h3><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>影像创作</h3>
         <p>用照片和短片，记录旅途风景与日常片段。</p>
       </article>
-      <article class="card tools">
+      <a class="card tools" href="/tools/">
         <div class="cover"><svg viewBox="0 0 64 64"><rect x="5" y="19" width="54" height="36" rx="5"/><path d="M22 19v-6q0-4 4-4h12q4 0 4 4v6M5 33h54M19 29v9m26-9v9"/></svg></div>
-        <h3><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 17.5h7M17.5 14v7"/></svg>工具箱</h3>
-        <p>收集平时常用的在线工具和自己写的小程序。</p>
-      </article>
+        <h3><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 17.5h7M17.5 14v7"/></svg>在线工具箱</h3>
+        <p>压缩图片、生成二维码，测试屏幕与外设。</p><span>→</span></a>
       <a class="card ai" href="/ai/">
         <div class="cover" style="background:white url('/ai/dragon.webp') center 49%/cover no-repeat"></div>
         <h3><svg viewBox="0 0 24 24"><path d="M10 3Q10 12 1 13Q10 14 10 23Q11 14 19 13Q11 12 10 3ZM19 1V9M15 5H23"/></svg>AI 导航</h3>
         <p>从写作到编程，挑选适合你的 AI 助手，直达官网。</p>
         <span style="position:absolute;right:18px;bottom:6px;font-size:23px">→</span>
-      </a>
-    </div>
-  </section>
-  <details id="about"><summary>关于我</summary><p>你好，我是小雪人。喜欢看 F1、拍照片，也在学习编程。SnowmanLab 是我用来分享作品和尝试新想法的个人网站。</p></details>
+      </a><a class="card game" href="/game/"><div class="cover">GAME</div><h3>游戏中心</h3><p>前往 Steam、Epic、Xbox、Switch 和 PlayStation。</p><span>→</span></a></div></section><details id="about"><summary>关于我</summary><p>你好，我是小雪人。喜欢看 F1、拍照片，也在学习编程。SnowmanLab 是我用来分享作品和尝试新想法的个人网站。</p></details>
 </main>
 <footer id="contact"><div class="wrap"><b>SnowmanLab</b> © <span id="year"></span> 小雪人 <span id="uptime" style="display:inline-block;margin-left:1em"></span>
 <script>
