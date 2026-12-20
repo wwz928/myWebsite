@@ -79,7 +79,32 @@ window.addEventListener('load', () => {
   setTimeout(() => bar.remove(), 300);
 }, {once:true});
 </script>
-</head>
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><style>
+:is(.card,.platform,.driver,.model,.tile){position:relative;isolation:isolate;transition:transform .18s,border-color .2s;backdrop-filter:blur(16px)}
+#home .card{background:linear-gradient(140deg,#132e43af,#051120bd);border-color:#ffffff38}
+.brand .snow{background:url(/logo.svg) center/contain no-repeat}
+#home .card>span{position:absolute;right:18px;bottom:6px;font-size:23px}
+.game .cover{display:grid;place-items:center;background:repeating-linear-gradient(0deg,#0002 0 2px,transparent 2px 5px),linear-gradient(135deg,#23044a,#992574,#062e58);font:bold italic 40px monospace;text-shadow:3px 0 #ff0088,-3px 0 cyan}
+@media(min-width:1100px){#home .grid{grid-template-columns:repeat(5,1fr)}}
+@media(hover:hover){
+:is(.card,.platform,.driver,.model,.tile):hover{border-color:#91eeff;box-shadow:0 14px 34px #0004}
+:is(.card,.platform,.driver,.model,.tile):hover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle 160px at var(--mx) var(--my),#affaff35,transparent);z-index:3}
+}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+ const motion=matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)');
+ document.querySelectorAll('.card,.platform,.driver,.model,.tile').forEach(el=>{
+ el.onpointermove=e=>{
+ if(e.pointerType!=='mouse')return;
+ const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+'px');
+ if(motion.matches)el.style.transform='perspective(850px) translateY(-4px) rotateX('+(4-y/r.height*8)+'deg) rotateY('+(x/r.width*8-4)+'deg)'
+ };
+ el.onpointerleave=()=>el.style.transform='';
+ });
+});
+</script></head>
 <body><div id="page-load" aria-hidden="true"></div><header><nav class="wrap"><a href="/"><b>SnowmanLab</b></a><span>AI 导航</span><a href="/#projects">← 返回首页</a></nav></header>
 <main class="wrap">
 <div class="hero"><div class="intro"><small>SNOWMANLAB / AI HUB</small><h1>AI 导航</h1><p>读论文、写代码，或是找点创作灵感。选一个 AI 助手，开始对话。</p><div><a href="#models">选择助手 ↓</a> <a href="#rankings">看榜单 ↓</a></div></div></div>
