@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小游戏专区 · SnowmanLab</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/calendar.js"></script><script defer src="/assets/site.js"></script>
+<style>
+body main.lab{width:min(94%,1180px);padding-bottom:36px;margin:24px auto}
+.head,.deck,.score,#actions{display:flex;align-items:center;gap:12px}
+.head{justify-content:space-between;margin-bottom:18px}h1{font-size:clamp(24px,3vw,36px);margin:0;letter-spacing:-.04em}
+.head small,.tag{font:700 12px monospace;letter-spacing:.15em;color:var(--ink)}
+#games{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+#games a{display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface);border:1px solid var(--edge);border-radius:16px;font-weight:bold}
+#games a span{display:block;font:11px/1.8 monospace;color:var(--sub);letter-spacing:.08em}
+#games a:hover,#games a[aria-current=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,var(--surface))}
+#games svg{width:54px;height:54px;flex-shrink:0;border-radius:14px}
+.deck{align-items:stretch;background:var(--surface);border:1px solid var(--edge);padding:12px;border-radius:20px}
+#board{flex:1;min-width:0;display:flex;align-items:center;background:#071126;border-radius:12px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;outline-offset:-3px;touch-action:manipulation;cursor:pointer}
+#panel{width:260px;padding:14px;display:flex;flex-direction:column;justify-content:center}
+#panel h2{margin:8px 0 2px}#panel p{margin:6px 0 14px}
+.score{margin:8px 0 16px}.score div{flex:1;font-size:12px;color:var(--sub)}
+.score b{display:block;color:var(--fg);font:700 21px/1.6 monospace}
+#msg{color:var(--ink);font-weight:600;margin:0 0 12px}
+#actions button,#steer button{flex:1;padding:10px 6px;touch-action:manipulation}
+#steer{display:flex;gap:10px;margin-bottom:10px}
+#matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(84%,420px);margin:12px auto}
+#matrix button{aspect-ratio:1;color:#94ccff;border-radius:12px;background:linear-gradient(135deg,#203868,#132348);font:700 clamp(19px,3vw,32px) "Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;padding:0;border:1px solid #5274aa}
+#matrix button:focus-visible{outline:2px solid white;outline-offset:0}
+#matrix button.flipped{background:#dff6ff;color:#122345}#matrix button.done{color:#74f4ce;background:#10403c;border-color:#2f977a}
+.lab .foot{font-size:13px;text-align:right}
+@media(max-width:870px){.deck{display:block;padding:9px}#panel{width:100%;padding:10px 5px 5px}.tag{display:none}.score{margin:2px 0 9px}#games a{padding:10px;gap:7px}#games svg{width:36px;height:36px}#games{gap:7px}#panel h2{margin:0}}
+@media(max-width:680px){#games{grid-template-columns:repeat(2,1fr);margin-bottom:10px}#games a{padding:7px;font-size:14px}#games a span{display:none}body main.lab{margin:12px auto}.head{margin:0 0 9px}.head small{display:none}#panel p{margin:2px 0 6px;font-size:13px}#panel h2{font-size:19px}.lab .foot{text-align:left}#msg{margin-bottom:7px}}
+</style></head>
+<body><div id="slbar"></div>
+<main class="lab"><div class="head"><div><small>SNOWMAN / ARCADE</small><h1>小游戏专区</h1></div><a class="act" href="/game/">← 游戏中心</a></div>
+<nav aria-label="切换小游戏" id="games"></nav>
+<div class="deck"><div id="board"><canvas width="1080" height="540" tabindex="0"></canvas><div id="matrix" hidden></div></div>
+<div id="panel"><div class="tag"></div><h2></h2><p id="tips"></p>
+<div class="score"><div><span id="unit"></span><b id="now"></b></div><div>个人最佳<b id="best"></b></div></div>
+<div id="msg" role="status"></div>
+<div id="steer" hidden><button aria-label="左移">← 左移</button><button aria-label="右移">右移 →</button></div>
+<div id="actions"><button class="primary" id="go">开始游戏</button><button id="reset">重开</button></div>
+</div></div><p class="foot">最佳成绩保存在本机浏览器。切换游戏会结束当前对局。</p>
+</main><script defer src="art.js"></script><script defer src="play.js"></script></body></html>

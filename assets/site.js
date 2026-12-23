@@ -4,9 +4,11 @@ const icon=n=>`<svg class="si" aria-hidden="true" viewBox="0 0 24 24"><path d="$
 const $=s=>document.querySelector(s),html=document.documentElement;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sl24.'+k))??d}catch{return d}},save=(k,d)=>{try{localStorage.setItem('sl24.'+k,JSON.stringify(d))}catch{}};
-const sections=[['F1 赛事','f1','flag','赛历、积分与赛道遥测'],['影像创作','photo','camera','浏览照片，比较调色前后'],['在线工具箱','tools','box','图片、音视频与设备检测'],['AI 导航','ai','ai','找助手，比较模型与价格'],['游戏中心','game','game','关注折扣与新作发售'],['影视放映室','cinema','film','电影与动漫站点收藏']];
+const sections=[['F1 赛事','f1','flag','赛历、积分与赛道遥测'],['影像创作','photo','camera','浏览照片，比较调色前后'],['在线工具箱','tools','box','图片、音视频与设备检测'],['AI 导航','ai','ai','找助手，比较模型与价格'],['游戏中心','game','game','小游戏、限免与新作发售'],['影视放映室','cinema','film','电影与动漫站点收藏']];
 const tools=['图片压缩与转换','二维码生成器','RGB / HEX 转换','随机密码生成器','Markdown 编辑器','屏幕刷新率测试','鼠标回报率估算','键盘按键测试','批量转图与裁剪','EXIF 查看与清除','视频逐帧提取','视频转 GIF','视频码率计算','音频转换与提取','音频频谱分析','屏幕坏点与颜色','鼠标双击测试','手柄摇杆测试','耳机左右声道','JSON 格式化','HTML 实时预览','正则表达式','进制转换','时间戳转换','文件哈希校验','二维码识别','URL 编解码'];
 const entries=sections.map(([n,k,ic,d])=>[n,'/'+k+'/',d]);
+entries.push(['小游戏专区','/game/arcade/','街机 · 休闲']);
+['雪人跑酷','雪山速降','五灯起跑','元素翻牌'].forEach((n,i)=>entries.push([n,'/game/arcade/#'+['jump','ski','lights','pairs'][i],'小游戏 '+['跳跃 障碍','滑雪','F1 反应测试','化学 记忆'][i]]));
 tools.forEach((n,i)=>entries.push([n,'/tools/#tool-'+i,'工具箱 '+(['webp png jpg','QR','','','md','Hz','鼠标','键盘','webp png jpg 缩放','照片信息','截图 壁纸','动图','容量','WAV MP3 视频转音频','FFT'][i]||'')]));
 calendar27.forEach(([name,n],i)=>entries.push([n,'/f1/#track-'+(i+1),'F1 · '+name+'大奖赛']));
 for(const [k,d] of Object.entries({f1:{season:'2027 赛历 比赛倒计时',timing:'积分榜 车队 历史比赛成绩 遥测 圈速回放',roster:'维斯塔潘 汉密尔顿 勒克莱尔 诺里斯 皮亚斯特里 拉塞尔 阿隆索 塞恩斯'},game:{shop:'Steam 折扣 价格 Epic 领取 游戏发行日历 配置',cyber:'赛博朋克 2077 Cyberpunk',sens:'VALORANT 灵敏度 DPI',racing:'赛车游戏 Forza 地平线 模拟赛车'},ai:{compare:'模型价格对比 API 计算器 发布时间线 官方状态',rankings:'AI 排行榜',models:'ChatGPT Claude Gemini Kimi DeepSeek Grok 通义千问 Perplexity'},cinema:{sites:'动漫 电影 Nyaa 动漫花园 Internet Archive'}})){
