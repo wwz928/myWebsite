@@ -24,6 +24,11 @@ export function category({k,t}){
  if(/手机|数码|小米|平板|电脑|腕表|手表|iPhone|华为|耳机|相机|无人机|苹果|电视|笔记本|安卓|鸿蒙|折叠屏/i.test(t))return '数码';
  return '科技前沿'
 }
+// General-interest feeds can also report non-technology stories. Keep only topical items.
+export function relevant(a){
+ if(!['huxiu','ithome','ifanr'].includes(a.k)||category(a)!=='科技前沿')return true;
+ return /科技|互联网|数字|软件|系统|开源|编程|科研|技术|科学|能源|电池|电动|光学|通信|网络|量子|计算|航天|卫星|太空|自动驾驶|美团|微信|微软|浏览器|操作系统|数据|云服务|芯片|电子|操作|游戏|Steam|PS[45]|Xbox|Nintendo|AI|VR|AR|Windows|Linux|Android|iOS|App|5G|Wi-Fi/i.test(a.t)
+}
 export function valid(a,now=Date.now()){
  try{
   if(!Object.hasOwn(sources,a.k)||!a.t||a.t.length>240||!Number.isFinite(a.d)||a.d>now||now-a.d>day*(sources[a.k][2]==='模型库'?90:30))return false;

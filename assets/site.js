@@ -1,10 +1,10 @@
 (()=>{
-const icons={search:'M20 20l-5-5M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0',gear:'M9 3l.6-1h4.8L15 5l2 .9 2.8-.6 2 3.6-2.1 2v2.2l2.1 2-2 3.6-2.8-.6-2 .9-.6 3H9.6L9 19l-2-.9-2.8.6-2-3.6 2.1-2v-2.2l-2.1-2 2-3.6 2.8.6 2-.9z M15.5 12a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0',star:'M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5z',down:'M12 4v16m-7-7 7 7 7-7',up:'M5 19 19 5M6 5h13v13',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',pause:'M8 5v14M16 5v14',play:'M6 4v16l13-8z',history:'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v6l4 2',flag:'M4 22V4c6-5 10 4 16-1v11c-6 5-10-4-16 1',menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M19 5 5 19',camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0',box:'M3 7h18v14H3zM9 7V4h6v3M3 13h18M12 11v4',ai:'M10 3Q10 12 1 13Q10 14 10 23Q11 14 19 13Q11 12 10 3ZM19 1v7m-3.5-3.5h7',game:'M8 6h8q4 0 5 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 5-6M6 11h4m-2-2v4m7-1h.2M18 10h.2',film:'M2 4h20v16H2zM6 4v16M18 4v16M2 9h4m-4 6h4m12-6h4m-4 6h4'};
+const icons={search:'M20 20l-5-5M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0',gear:'M9 3l.6-1h4.8L15 5l2 .9 2.8-.6 2 3.6-2.1 2v2.2l2.1 2-2 3.6-2.8-.6-2 .9-.6 3H9.6L9 19l-2-.9-2.8.6-2-3.6 2.1-2v-2.2l-2.1-2 2-3.6 2.8.6 2-.9z M15.5 12a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0',star:'M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5z',down:'M12 4v16m-7-7 7 7 7-7',up:'M5 19 19 5M6 5h13v13',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',pause:'M8 5v14M16 5v14',play:'M6 4v16l13-8z',history:'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v6l4 2',flag:'M4 22V4c6-5 10 4 16-1v11c-6 5-10-4-16 1',menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M19 5 5 19',camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0',box:'M3 7h18v14H3zM9 7V4h6v3M3 13h18M12 11v4',ai:'M10 3Q10 12 1 13Q10 14 10 23Q11 14 19 13Q11 12 10 3ZM19 1v7m-3.5-3.5h7',game:'M8 6h8q4 0 5 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 5-6M6 11h4m-2-2v4m7-1h.2M18 10h.2',news:'M4 3h16v18H4zM8 7h8M8 11h8M8 15h5',film:'M2 4h20v16H2zM6 4v16M18 4v16M2 9h4m-4 6h4m12-6h4m-4 6h4'};
 const icon=n=>`<svg class="si" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[n]}"/></svg>`;
 const $=s=>document.querySelector(s),html=document.documentElement;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sl24.'+k))??d}catch{return d}},save=(k,d)=>{try{localStorage.setItem('sl24.'+k,JSON.stringify(d))}catch{}};
-const sections=[['F1 赛事','f1','flag','赛历、积分与赛道遥测'],['影像创作','photo','camera','浏览照片，比较调色前后'],['在线工具箱','tools','box','图片、音视频与设备检测'],['AI 导航','ai','ai','找助手，比较模型与价格'],['游戏中心','game','game','小游戏、限免与新作发售'],['影视放映室','cinema','film','电影与动漫站点收藏']];
+const sections=[['F1 赛事','f1','flag','赛历、积分与赛道遥测'],['影像创作','photo','camera','浏览照片，比较调色前后'],['在线工具箱','tools','box','图片、音视频与设备检测'],['AI 导航','ai','ai','找助手，比较模型与价格'],['游戏中心','game','game','小游戏、限免与新作发售'],['影视放映室','cinema','film','电影与动漫站点收藏'],['科技新闻','news','news','国内外资讯、AI 模型与标题翻译']];
 const tools=['图片压缩与转换','二维码生成器','RGB / HEX 转换','随机密码生成器','Markdown 编辑器','屏幕刷新率测试','鼠标回报率估算','键盘按键测试','批量转图与裁剪','EXIF 查看与清除','视频逐帧提取','视频转 GIF','视频码率计算','音频转换与提取','音频频谱分析','屏幕坏点与颜色','鼠标双击测试','手柄摇杆测试','耳机左右声道','JSON 格式化','HTML 实时预览','正则表达式','进制转换','时间戳转换','文件哈希校验','二维码识别','URL 编解码'];
 const entries=sections.map(([n,k,ic,d])=>[n,'/'+k+'/',d]);
 entries.push(['小游戏专区','/game/arcade/','街机 · 休闲']);
@@ -29,19 +29,19 @@ function modal(which){
  dialog.innerHTML=`<div class="sltop"><strong>${title}</strong><button aria-label="关闭">${icon('close')}</button></div><div id="slbody"></div>`;
  dialog.querySelector('button').onclick=()=>dialog.close();
  const body=$('#slbody');
- if(which==='menu')body.innerHTML=nav+entries.slice(0,6).map(row).join('');
+ if(which==='menu')body.innerHTML=nav+entries.slice(0,sections.length).map(row).join('');
  if(which==='favorites')body.innerHTML=fav().map(row).join('')||'<p>点击首页卡片右上角的书签即可收藏。</p><a href="/#projects">去探索 →</a>';
- if(which==='log')body.innerHTML=['2.4　AI 模型对比、游戏折扣与发售日历','2.3　本地音视频处理、外设检测与开发工具','2.2　F1 赛历、赛道分段与历史遥测回放','2.1　全站搜索、主题、收藏与访问记录','2.0　首页重构、轮播与移动导航'].map(t=>'<p>V'+t+'</p>').join('');
+ if(which==='log')body.innerHTML=['2.5　科技新闻、每日自动更新与翻译','2.4　AI 模型对比、游戏折扣与发售日历','2.3　本地音视频处理、外设检测与开发工具','2.2　F1 赛历、赛道分段与历史遥测回放','2.1　全站搜索、主题、收藏与访问记录','2.0　首页重构、轮播与移动导航'].map(t=>'<p>V'+t+'</p>').join('');
  if(which==='settings'){
  body.innerHTML=`<label>主题<select id="theme"><option value="dark">深色</option><option value="light">浅色</option></select></label><label>强调色<input type="color" id="color24"></label><label>背景<select id="fx"><option value="aurora">极光</option><option value="stars">星空</option><option value="none">纯色</option></select></label><label>界面动画<input type="checkbox" id="motion"></label><label>性能模式 · 关闭特效和自动轮播<input type="checkbox" id="eco"></label><p>设置、收藏和访问记录仅保存在本机浏览器。</p><button id="clear24">清空最近访问</button>`;
  body.querySelectorAll('input,select').forEach(el=>{let k=el.id.replace('24',''),p=el.type==='checkbox'?'checked':'value';el[p]=prefs[k];el.oninput=()=>{prefs[k]=el[p];apply()}});
  $('#clear24').onclick=e=>{save('recent',[]);e.target.textContent='已清空';dispatchEvent(new Event('slchange'))}
  }
  if(which==='search'){
- body.innerHTML='<input autofocus id="slquery" type="search" placeholder="搜索赛道、工具、模型或游戏…" autocomplete="off"><div id="slresults"></div>';
+ body.innerHTML='<input autofocus id="slquery" type="search" placeholder="搜索赛道、工具、模型、游戏或科技新闻…" autocomplete="off"><div id="slresults"></div>';
  const q=$('#slquery'),list=$('#slresults');
  q.oninput=()=>{let key=q.value.trim().toLowerCase().replace(/\s/g,''),found=entries.filter(([n,u,t])=>{let s=(n+t+u).toLowerCase(),i=0;for(const c of key){i=s.indexOf(c,i)+1;if(!i)return false}return true});
- list.innerHTML=key?(found.map(row).join('')||'<p>未找到匹配项</p>'):(recent().length?'<p>最近访问</p>'+recent().slice(0,5).map(row).join(''):'<p>探索方向</p>'+entries.slice(0,6).map(row).join(''))};q.oninput();
+ list.innerHTML=key?(found.map(row).join('')||'<p>未找到匹配项</p>'):(recent().length?'<p>最近访问</p>'+recent().slice(0,5).map(row).join(''):'<p>探索方向</p>'+entries.slice(0,sections.length).map(row).join(''))};q.oninput();
  dialog.onkeydown=e=>{let items=[q,...list.querySelectorAll('a')],i=items.indexOf(document.activeElement);if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus()}else if(i===0&&e.key==='Enter')items[1]?.click()}
  }else dialog.onkeydown=null;
  if(!dialog.open)dialog.showModal();dialog.querySelector('[autofocus]')?.focus()
