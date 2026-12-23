@@ -10,7 +10,7 @@ shop.innerHTML=`<div class="flex"><a href="#config" class="act">查配置与史�
 <div id="shelf24"></div><p id="service" aria-live="polite"></p></div>
 <div class="pane" id="config"><h2>游戏配置与历史低价</h2>
 <form class="flex"><input id="app24" aria-label="Steam 游戏编号或商店链接" placeholder="输入 Steam App ID 或商店链接" style="flex:1 1 265px" required value="1091500"><button class="primary">查询</button>${link(steam+'search/','查找游戏')}</form>
-<div id="spec24" aria-live="polite"></div><div id="history24"></div></div>
+<div id="spec24" aria-live="polite"></div><div id="history24"></div><p>查询时浏览器会将游戏编号发送到 CheapShark。美元历史价格仅供参考。</p></div>
 <div class="pane" id="cyber"><h2>赛博朋克 2077</h2><p>夜之城 · 补丁、资料与模组</p><div class="flex">${link('https://www.cyberpunk.net/zh-cn/news/','官方更新','act')}${link('https://www.nexusmods.com/cyberpunk2077','Nexus Mods','act')}${link(steam+'app/2138330/','往日之影','act')}<button data-app="1091500">查看配置与价格</button></div>
 <details><summary>更新游戏前的检查单</summary><ol><li>备份存档，记录当前游戏版本与启用的模组。</li><li>先停用模组并验证游戏文件，确认原版可读档。</li><li>核对每个前置组件支持的版本，分批启用模组并测试。</li></ol></details></div>
 <div class="pane" id="sens"><h2>VALORANT 灵敏度换算</h2><div class="flex">${[['dpi','鼠标 DPI',800],['sense','游戏灵敏度',0.35],['target','新 DPI',1600]].map(([id,n,v])=>`<label>${n} <input style="width:108px" type="number" min="0.0001" max="100000" step="any" id="${id}" value="${v}"></label>`).join('')}</div>
@@ -41,15 +41,31 @@ async function refresh(){
  }));btn.disabled=false;btn.textContent='刷新商店'
 }
 $('#reload24').onclick=refresh;
+const lows=new Map();
+async function priceHistory(id){
+ if(lows.has(id))return lows.get(id);
+ async function read(query){
+  const r=await fetch('https://www.cheapshark.com/api/1.0/games?'+query,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5500)});
+  if(!r.ok)throw Error();return r.json()
+ }
+ try{
+  let g=(await read('steamAppID='+id)).find(v=>String(v.steamAppID)===id);
+  if(!g||!/^\d+$/.test(g.gameID))throw Error();
+  let d=await read('id='+g.gameID);
+  if(!d.cheapestPriceEver?.date||String(d.info.steamAppID)!==id)throw Error();
+  let item={...d.cheapestPriceEver,offer:d.deals?.[0]?.dealID};
+  lows.set(id,item);return item
+ }catch{if(saved.lows?.[id])return {...saved.lows[id],archive:true};throw Error()}
+}
 async function spec(id,check=true){
  const seq=++query,box=$('#spec24'),hist=$('#history24');
  const show=(d,offline)=>{box.innerHTML=`<h3>${esc(d.name)}　${esc(d.price)}</h3><p>${offline?'配置存档 · 2026-12-24':'Steam 中国区 · 在线查询'}　${link(steam+'app/'+id+'/?cc=cn','商店')}　${link('https://steamdb.info/app/'+id+'/','SteamDB 价格走势')}</p><div class="cols">${[d.min,d.rec].map((s,i)=>`<details class="unit"><summary>${i?'推荐配置':'最低配置'}</summary><p style="white-space:pre-line">${esc(s||'未提供，请查看商店')}</p></details>`).join('')}</div>`};
  if(!check){if(saved.cyber)show(saved.cyber,true);return}
  box.textContent='查询配置中…';hist.textContent='正在查询第三方史低…';
  api('spec',id).then(r=>{if(query===seq)show(r.data,false)}).catch(()=>{if(query!==seq)return;if(id==='1091500'&&saved.cyber)show(saved.cyber,true);else box.innerHTML='暂无配置数据，请核对编号或前往 '+link(steam+'app/'+id+'/','Steam')+' · '+link('https://steamdb.info/app/'+id+'/','SteamDB')});
- try{let {data:d}=await api('history',id);if(seq!==query)return;
- hist.innerHTML=`<p>CheapShark 收录的多店史低　US$${esc(d.price)}　${bj(d.date*1000).slice(0,10)} · 美区美元价，与 Steam 国区分开统计。 ${d.offer?link('https://www.cheapshark.com/redirect?dealID='+encodeURIComponent(decodeURIComponent(d.offer)),'查看在售优惠'):''}</p>`}
- catch{if(query===seq)hist.innerHTML='<p>暂未获取到美元史低。'+link('https://www.cheapshark.com/','CheapShark')+'</p>'}
+ try{let d=await priceHistory(id);if(seq!==query)return;
+ hist.innerHTML=`<p>${d.archive?'2026-12-24 存档 · ':''}CheapShark 收录的多店史低　US$${esc(d.price)}　${bj(d.date*1000).slice(0,10)} · 美区美元价，与 Steam 国区分开统计。 ${d.offer?link('https://www.cheapshark.com/redirect?dealID='+encodeURIComponent(decodeURIComponent(d.offer)),'查看在售优惠'):''}</p>`}
+ catch{if(query===seq)hist.innerHTML='<p>暂未获取到美元史低，可点击上方 SteamDB 查看该游戏的价格走势。'+link('https://www.cheapshark.com/','CheapShark')+'</p>'}
 }
 $('#config form').onsubmit=e=>{e.preventDefault();let m=$('#app24').value.trim().match(/^(?:https?:\/\/store\.steampowered\.com\/app\/)?([1-9]\d{0,8})(?:[/?#].*)?$/);if(!m){query++;$('#spec24').textContent='请输入纯数字编号或 Steam 商店游戏链接。';$('#history24').replaceChildren();return}spec(m[1])};
 shop.addEventListener('click',e=>{let id=e.target.closest('[data-app]')?.dataset.app;if(id){$('#app24').value=id;spec(id);$('#config').scrollIntoView()}});
