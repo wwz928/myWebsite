@@ -1,140 +1,19 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SnowmanLab · 小雪人</title>
-  <meta name="description" content="小雪人的个人空间，记录 F1 赛事、影像创作和实用工具。">
-  <link rel="stylesheet" href="style.css?v=ea3c4ba">
-  <script src="main.js" defer></script>
-<style>
-/* 首页彩虹流光 */
-#home { background:#050916; isolation:isolate }
-#home::before {
-  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(ellipse at 30% 10%,#05091688,transparent 75%),
-    linear-gradient(110deg,#ff255c,#ff801f,#ffdc35,#21ea83,#00cfff,#5255ff,#ce30ff,#ff255c);
-  background-size:100% 100%,220% 150%;
-  opacity:.32;
-  animation:rainbow-flow 22s ease-in-out infinite;
-}
-@keyframes rainbow-flow {
-  0% { background-position:center,100% 50%; filter:hue-rotate(0deg) }
-  50% { background-position:center,0% 50%; filter:hue-rotate(180deg) }
-  100% { background-position:center,100% 50%; filter:hue-rotate(360deg) }
-}
-@media (prefers-reduced-motion:reduce) {
-  #home::before { animation:none; background-size:cover }
-}
-
-#page-load{position:fixed;inset:0 0 auto;height:3px;z-index:9999;pointer-events:none;overflow:hidden;transition:opacity .25s;animation:load-limit 12s forwards}
-#page-load::after{content:"";display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,#67dbff,#e3fbff,transparent);animation:ice-slide 1.1s ease-in-out infinite}
-@keyframes ice-slide{from{transform:translateX(-100%)}to{transform:translateX(225%)}}
-@keyframes load-limit{99%,100%{visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#page-load{display:none}}
-</style>
-<script>
-window.addEventListener('load', () => {
-  const bar = document.getElementById('page-load');
-  bar.style.opacity = '0';
-  setTimeout(() => bar.remove(), 300);
-}, {once:true});
-</script>
-<link rel="icon" href="/logo.svg" type="image/svg+xml"><style>
-:is(.card,.platform,.driver,.model,.tile){position:relative;isolation:isolate;transition:transform .18s,border-color .2s;backdrop-filter:blur(16px)}
-#home .card{background:linear-gradient(140deg,#132e43af,#051120bd);border-color:#ffffff38}
-.brand .snow{background:url(/logo.svg) center/contain no-repeat}
-#home .card>span{position:absolute;right:18px;bottom:6px;font-size:23px}
-.game .cover{display:grid;place-items:center;background:repeating-linear-gradient(0deg,#0002 0 2px,transparent 2px 5px),linear-gradient(135deg,#23044a,#992574,#062e58);font:bold italic 40px monospace;text-shadow:3px 0 #ff0088,-3px 0 cyan}
-.cinema .cover{position:relative;overflow:hidden}.cinema .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-@media(min-width:1001px){#home .grid{grid-template-columns:repeat(3,1fr)}}
-@media(hover:hover){
-:is(.card,.platform,.driver,.model,.tile):hover{border-color:#91eeff;box-shadow:0 14px 34px #0004}
-:is(.card,.platform,.driver,.model,.tile):hover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle 160px at var(--mx) var(--my),#affaff35,transparent);z-index:3}
-}
-</style>
-<script>
-addEventListener('DOMContentLoaded',()=>{
- const motion=matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)');
- document.querySelectorAll('.card,.platform,.driver,.model,.tile').forEach(el=>{
- el.onpointermove=e=>{
- if(e.pointerType!=='mouse')return;
- const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+'px');
- if(motion.matches)el.style.transform='perspective(850px) translateY(-4px) rotateX('+(4-y/r.height*8)+'deg) rotateY('+(x/r.width*8-4)+'deg)'
- };
- el.onpointerleave=()=>el.style.transform='';
- });
-});
-</script></head>
-<body id="home"><div id="page-load" aria-hidden="true"></div>
-<header>
-  <nav class="wrap">
-    <a class="brand" href="#home"><i class="snow"></i>SnowmanLab <small>小雪人</small></a>
-    <a href="#home">首页</a><a href="#projects">探索</a><a href="#about">关于我</a>
-  </nav>
-</header>
-<main class="wrap">
-  <section class="hero">
-    <div>
-      <div class="label">PERSONAL DIGITAL SPACE</div>
-      <h1>保持好奇，<br><em>持续创造。</em></h1>
-      <p>记录技术探索、影像创作与热爱。</p>
-      <div class="actions"><a href="#projects">探索内容　→</a><a href="#about">关于本站</a></div>
-    </div>
-    <div class="race" role="img" aria-label="夜间赛道上的银黑色方程式赛车"></div>
-  </section>
-  <section id="projects">
-    <h2>探索方向 <small>EXPLORE</small></h2>
-    <div class="grid">
-      <a class="card f1" href="/f1/" aria-label="进入 F1 赛事页面">
-        <div class="cover"></div>
-        <h3><svg viewBox="0 0 24 24"><path d="M4 21V4c6-5 10 4 16-1v11c-6 5-10-4-16 1"/></svg>F1 赛事</h3>
-        <p>进入 F1 围场，浏览车手档案和个人官网。</p><span>→</span>
-      </a>
-      <article class="card photo">
-        <div class="cover"></div>
-        <h3><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>影像创作</h3>
-        <p>用照片和短片，记录旅途风景与日常片段。</p>
-      </article>
-      <a class="card tools" href="/tools/">
-        <div class="cover"><svg viewBox="0 0 64 64"><rect x="5" y="19" width="54" height="36" rx="5"/><path d="M22 19v-6q0-4 4-4h12q4 0 4 4v6M5 33h54M19 29v9m26-9v9"/></svg></div>
-        <h3><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 17.5h7M17.5 14v7"/></svg>在线工具箱</h3>
-        <p>压缩图片、生成二维码，测试屏幕与外设。</p><span>→</span></a>
-      <a class="card ai" href="/ai/">
-        <div class="cover" style="background:white url('/ai/dragon.webp') center 49%/cover no-repeat"></div>
-        <h3><svg viewBox="0 0 24 24"><path d="M10 3Q10 12 1 13Q10 14 10 23Q11 14 19 13Q11 12 10 3ZM19 1V9M15 5H23"/></svg>AI 导航</h3>
-        <p>从写作到编程，挑选适合你的 AI 助手，直达官网。</p>
-        <span style="position:absolute;right:18px;bottom:6px;font-size:23px">→</span>
-      </a><a class="card game" href="/game/"><div class="cover">GAME</div><h3>游戏中心</h3><p>前往 Steam、Epic、Xbox、Switch 和 PlayStation。</p><span>→</span></a><a class="card cinema" href="/cinema/"><div class="cover"><img src="/cinema/cover-v2.webp?v=1b89334" alt="赛博朋克：边缘行者"></div><h3>影视放映室</h3><p>浏览电影与动漫种子站，收藏常用入口。</p><span>→</span></a></div></section><details id="about"><summary>关于我</summary><p>你好，我是小雪人。喜欢看 F1、拍照片，也在学习编程。SnowmanLab 是我用来分享作品和尝试新想法的个人网站。</p></details>
-</main>
-<footer id="contact"><div class="wrap"><b>SnowmanLab</b> © <span id="year"></span> 小雪人 <span id="uptime" style="display:inline-block;margin-left:1em"></span>
-<script>
-(() => {
-  const start = Date.parse('2026-12-15T00:00:00+08:00');
-  const day = 86400000;
-  let timer;
-  function updateDays() {
-    const elapsed = Date.now() - start;
-    const days = Math.max(0, Math.floor(elapsed / day));
-    document.getElementById('uptime').textContent = '网站已运行 ' + days + ' 天';
-    clearTimeout(timer);
-    timer = setTimeout(updateDays, day - elapsed % day);
-  }
-  updateDays();
-  window.addEventListener('pageshow', updateDays);
-})();
-</script></div></footer>
-<script>
-  function showAbout() {
-    if (location.hash === '#about') document.getElementById('about').open = true;
-  }
-  window.addEventListener('hashchange', showAbout);
-  document.querySelectorAll('a[href="#about"]').forEach(link => link.addEventListener('click', () => {
-    document.getElementById('about').open = true;
-  }));
-  showAbout();
-</script>
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowmanLab · 小雪人</title><meta name="description" content="小雪人的个人空间，探索 F1、摄影、实用工具、AI、游戏和影视。">
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/home.css"><script defer src="/assets/calendar.js"></script><script defer src="/assets/site.js"></script></head>
+<body id="home"><div id="slbar"></div>
+<main>
+<section class="show" aria-label="精选内容" aria-roledescription="轮播">
+<div class="scene active"></div><div class="scene"></div><div class="scene"></div>
+<div class="lead"><div class="over" id="category">SNOWMAN LAB</div>
+<h1>保持好奇，<br><em>持续创造。</em></h1>
+<p>记录技术探索、影像创作与热爱。</p>
+<a class="cta" href="#projects">探索内容 <i data-icon="down"></i></a></div>
+<div class="pager"><div class="dots"></div><button data-icon="pause" aria-label="暂停轮播"></button><button data-icon="left" aria-label="上一张"></button><button data-icon="right" aria-label="下一张"></button></div>
+</section>
+<div class="ticker"><a href="/f1/#season"><i data-icon="flag"></i><strong id="racename">F1 赛历</strong><time></time><span id="lefttime"></span></a><button data-view="log"><i data-icon="history"></i>更新日志 <b>V2.4</b><i data-icon="right"></i></button></div>
+<section id="projects"><div class="line"><h2>探索方向</h2><div class="filters"><button aria-pressed="true">全部</button><button>我的收藏</button><button>最近访问</button></div></div><div class="shelf"></div></section>
+<details id="about"><summary>关于我</summary><p>你好，我是小雪人。喜欢看 F1、拍照片，也在学习编程。SnowmanLab 是我用来分享作品和尝试新想法的个人网站。</p><p>照片来源 · <a href="https://unsplash.com/photos/BVi74hFpZfc">Taylor R</a> / <a href="https://unsplash.com/photos/cd79oBJrIWw">Unsplash</a></p></details>
+<footer>© 2026 SnowmanLab · 小雪人 <span id="days"></span><a href="https://github.com/wwz928/myWebsite">GitHub ↗</a></footer>
+</main><script defer src="/assets/home.js"></script></body></html>

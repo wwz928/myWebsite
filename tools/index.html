@@ -29,14 +29,14 @@ addEventListener('DOMContentLoaded',()=>{
  el.onpointerleave=()=>el.style.transform='';
  });
 });
-</script></head><body><nav><a href="/"><img width="36" src="/logo.svg" alt=""><b>SnowmanLab</b></a><a href="/#projects">← 返回首页</a></nav><main><h1>在线工具箱</h1><small>TOOLS　/　浏览器本地处理</small><div id="menu"></div><article><h2 id="name"></h2><div id="work"></div><div id="err" role="alert"></div></article></main>
+</script><link rel="stylesheet" href="/assets/site.css"><script src="/assets/calendar.js" defer></script><script src="/assets/site.js" defer></script></head><body class="page-tools"><div id="slbar"></div><main><h1>在线工具箱</h1><small>TOOLS　/　浏览器本地处理</small><div id="toolnav" class="lab"></div><div id="menu"></div><article class="lab"><h2 id="name"></h2><div id="work"></div><div id="err" role="alert"></div></article></main>
 <script>
 const $=id=>document.getElementById(id),names=['图片压缩与转换','二维码生成器','RGB / HEX 转换','随机密码生成器','Markdown 编辑器','屏幕刷新率测试','鼠标回报率估算','键盘按键测试'];
 let clean=()=>{},version=0;
 const libs={};
 function library(src){
  return libs[src] ||= new Promise((resolve,reject)=>{
- const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/'+src;s.onload=resolve;s.onerror=()=>{delete libs[src];reject(Error('组件加载失败，请检查网络后重试'))};document.head.append(s)
+ const s=document.createElement('script');s.src=src.startsWith('markdown')?'/tools/markdown.js':'/tools/media.js';s.onload=resolve;s.onerror=()=>{delete libs[src];reject(Error('组件加载失败，请检查网络后重试'))};document.head.append(s)
  })
 }
 const forms=[
@@ -49,7 +49,7 @@ const forms=[
 '<div id=pad>在此区域连续快速画圈</div><p>统计最近 1 秒的鼠标事件，浏览器合并事件可能使结果低于硬件回报率。</p>',
 '<button id=pad>点击这里后按键测试</button><p>仅在按钮聚焦时检测。Tab 离开，系统快捷键可能无法检测。</p>'];
 async function openTool(i){
- clean();clean=()=>{};const v=++version;
+ clean();clean=()=>{};const v=++version;if(i>=8){clean=window.moreTools(i)||(()=>{});return}
  $('name').textContent=names[i];$('work').innerHTML=forms[i]+'<output id=result></output><div id=extra></div>';$('err').textContent='';
  Array.from($('menu').children).forEach((b,j)=>b.classList.toggle('active',i===j));
  const out=$('result'),extra=$('extra'),go=$('go'),fail=e=>{if(version===v)$('err').textContent=e.message};
@@ -74,7 +74,7 @@ async function openTool(i){
  if(i===1)go.onclick=async()=>{
  try{const t=$('txt').value;extra.replaceChildren();out.replaceChildren();$('err').textContent='';
  if(!t.trim())throw Error('请输入内容');
- await library('qrcode-generator@1.4.4/qrcode.js');if(v!==version)return;
+ await library('media');if(v!==version)return;
  qrcode.stringToBytes=s=>Array.from(new TextEncoder().encode(s));const qr=qrcode(0,'M');qr.addData(t);qr.make();
  const img=new Image();img.src=qr.createDataURL(6);img.alt='生成的二维码';out.append(img);download(img.src,'qr.gif')
  }catch(e){fail(e instanceof Error?e:Error('内容过长，请缩短'))}}
@@ -95,5 +95,5 @@ async function openTool(i){
  if(i===6){let times=[];$('pad').onpointermove=e=>{if(e.pointerType==='mouse'){const events=e.getCoalescedEvents?.();for(const item of events?.length?events:[e])times.push(item.timeStamp)}};const id=setInterval(()=>{times=times.filter(t=>t>performance.now()-1000);out.textContent=times.length+' Hz'},160);clean=()=>clearInterval(id)}
  if(i===7){const held=new Set(),pad=$('pad');pad.onkeydown=pad.onkeyup=e=>{if(e.key==='Tab')return;e.preventDefault();if(e.type==='keydown')held.add(e.code);else held.delete(e.code);out.textContent=held.size?'按下 '+[...held].join(' + '):'已释放 '+e.code};pad.onblur=()=>{held.clear();out.textContent=''};pad.focus({preventScroll:true})}
 }
-names.forEach((n,i)=>{const b=document.createElement('button');b.className='tile';b.innerHTML='<small>0'+(i+1)+'　↘</small>'+n;b.onclick=()=>{openTool(i);$('name').scrollIntoView({block:'nearest'})};$('menu').append(b)});openTool(0)
-</script></body></html>
+names.forEach((n,i)=>{const b=document.createElement('button');b.className='tile';b.innerHTML='<small>0'+(i+1)+'　↘</small>'+n;b.onclick=()=>location.hash='tool-'+i;$('menu').append(b)});openTool(0)
+</script><script defer src="/tools/upgrade.js"></script></body></html>
