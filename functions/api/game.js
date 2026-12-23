@@ -2,8 +2,8 @@
 const steam='https://store.steampowered.com/',cheap='https://www.cheapshark.com/api/1.0/games?';
 const clean=s=>String(s||'').replace(/<br\s*\/?>|<\/li>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\n+/g,'\n').trim().slice(0,2400);
 async function read(url,html=false){
- const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(6800),headers:{'User-Agent':'SnowmanLab/2.4 (https://snowmanlab.pages.dev/)'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':900,'400-599':0}}});
- if(!r.ok)throw Error('Upstream unavailable');
+ const r=await fetch(url,{redirect:'follow',headers:{'User-Agent':'SnowmanLab/2.4 (https://snowmanlab.pages.dev/)'},cf:{cacheEverything:true,cacheTtl:900}});
+ if(!r.ok)throw Error('store-'+r.status);
  return html?r.text():r.json()
 }
 async function upcoming(){
@@ -44,5 +44,5 @@ export async function onRequestGet({request}){
  const q=new URL(request.url).searchParams,kind=q.get('kind'),id=q.get('id');
  if(!['deals','free','releases','spec','history'].includes(kind)||(['spec','history'].includes(kind)&&!/^[1-9]\d{0,8}$/.test(id)))return Response.json({error:'invalid'},{status:400});
  try{return Response.json({data:await lookup(kind,id),at:Date.now()},{headers:{'Cache-Control':'public, max-age=600','X-Content-Type-Options':'nosniff'}})}
- catch{return Response.json({error:'unavailable'},{status:503,headers:{'Cache-Control':'no-store'}})}
+ catch(e){let reason=/^store-\d{3}$/.test(e.message)?e.message:e instanceof SyntaxError?'format':e instanceof TypeError?'network':'no-data';return Response.json({error:'unavailable',reason},{status:503,headers:{'Cache-Control':'no-store'}})}
 }
