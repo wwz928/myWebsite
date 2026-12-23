@@ -1,0 +1,34 @@
+name: Refresh technology headlines
+on:
+  schedule:
+    # 07:17 and 18:17 in Shanghai
+    - cron: '17 23,10 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/news.yml'
+      - 'news/sources.mjs'
+      - 'news/update.mjs'
+permissions:
+  contents: write
+concurrency:
+  group: news-updates
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: node news/update.mjs
+      - name: Publish refreshed index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- news/latest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update technology headlines"
+          git push origin HEAD:main
