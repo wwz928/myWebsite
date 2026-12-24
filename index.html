@@ -1,7 +1,27 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SnowmanLab · 小雪人</title><meta name="description" content="小雪人的个人空间，探索 F1、摄影、实用工具、AI、游戏和影视。">
-<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/home.css"><script defer src="/assets/calendar.js"></script><script defer src="/assets/site.js"></script></head>
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/home.css"><script defer src="/assets/calendar.js"></script><script defer src="/assets/site.js"></script><style>.switch{position:relative;flex:none;font-size:13px}
+.switch summary{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;cursor:pointer;white-space:nowrap;padding:9px 12px;background:var(--soft);list-style:none}
+.switch summary::-webkit-details-marker{display:none}
+.switch summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 1px 0 3px}
+.switch[open] summary,.switch summary:hover{color:var(--accent);border-color:var(--accent)}
+.switch[open] summary:after{transform:rotate(225deg);margin-top:3px}
+.switch nav{position:absolute;right:0;top:calc(100% + 7px);background:var(--soft);border:1px solid var(--line);padding:6px;width:164px;border-radius:11px;box-shadow:0 14px 30px #070e2426}
+.switch button{display:flex;align-items:center;text-align:left;gap:10px;width:100%;padding:10px;border-radius:6px;font-size:14px}
+.switch button:hover,.switch button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent)}
+.switch button[aria-pressed=true]:after{content:'✓';margin-left:auto}
+.switch button span{font:600 12px monospace;color:var(--dim)}
+
+.switch{margin-left:auto;--line:var(--edge);--soft:var(--surface);--dim:var(--sub);}
+#slbar .slsearch{margin-left:0}
+#slbar .switch button{justify-content:flex-start}
+#slbar .switch summary{background:transparent}
+#slbar .switch nav{background:var(--surface)}
+@media(max-width:1060px){.slnav,#slbar .slsearch span,#slbar kbd{display:none}#slbar .slmobile{display:flex}#slbar .slsearch{padding:0;border:0}.slinner{gap:12px}}
+@media(max-width:450px){.slinner{gap:8px;width:96%}.slbrand{font-size:16px;gap:4px}.slbrand img{width:26px;height:26px}.switch summary{font-size:12px;padding:7px 6px}#slbar button:not(.switch button){padding:3px}}
+@media(max-width:350px){.slbrand{font-size:0}}
+</style></head>
 <body id="home"><div id="slbar"></div>
 <main>
 <section class="show" aria-label="精选内容" aria-roledescription="轮播">
@@ -16,4 +36,13 @@
 <section id="projects"><div class="line"><h2>探索方向</h2><div class="filters"><button aria-pressed="true">全部</button><button>我的收藏</button><button>最近访问</button></div></div><div class="shelf"></div></section>
 <details id="about"><summary>关于我</summary><p>你好，我是小雪人。喜欢看 F1、拍照片，也在学习编程。SnowmanLab 是我用来分享作品和尝试新想法的个人网站。</p><p>照片来源 · <a href="https://unsplash.com/photos/BVi74hFpZfc">Taylor R</a> / <a href="https://unsplash.com/photos/cd79oBJrIWw">Unsplash</a></p></details>
 <footer>© 2026 SnowmanLab · 小雪人 <span id="days"></span><a href="https://github.com/wwz928/myWebsite">GitHub ↗</a></footer>
-</main><script defer src="/assets/home.js"></script></body></html>
+</main><script defer src="/assets/home.js"></script><script>
+document.addEventListener('DOMContentLoaded',()=>{
+const el=document.querySelector('#slbar .slsearch');
+el.insertAdjacentHTML('beforebegin','<details class="switch"><summary>页面切换</summary><nav aria-label="页面切换"><button data-mode="o">原版</button><button data-mode="c">简洁版</button><button data-mode="a">高级版</button><button data-mode="b">资讯版</button></nav></details>');
+document.querySelector('[data-mode=o]').setAttribute('aria-pressed','true');
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{document.querySelector('.switch').open=false;if(b.dataset.mode!=='o')location.href='/layouts/#'+b.dataset.mode});
+document.addEventListener('click',e=>{if(!e.target.closest('.switch'))document.querySelector('.switch').open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.switch').open=false});
+});
+</script></body></html>
