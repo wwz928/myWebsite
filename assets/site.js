@@ -4,7 +4,7 @@ const icon=n=>`<svg class="si" aria-hidden="true" viewBox="0 0 24 24"><path d="$
 const $=s=>document.querySelector(s),html=document.documentElement;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sl24.'+k))??d}catch{return d}},save=(k,d)=>{try{localStorage.setItem('sl24.'+k,JSON.stringify(d))}catch{}};
-const sections=[['F1 赛事','f1','flag','赛历、积分与赛道遥测'],['影像创作','photo','camera','浏览照片，比较调色前后'],['在线工具箱','tools','box','图片、音视频与设备检测'],['AI 导航','ai','ai','找助手，比较模型与价格'],['游戏中心','game','game','小游戏、限免与新作发售'],['影视放映室','cinema','film','电影与动漫站点收藏'],['科技新闻','news','news','国内外资讯、AI 模型与标题翻译']];
+const sections=[['F1 赛事','f1','flag','赛历、积分与赛道遥测'],['影像创作','photo','camera','浏览照片，比较调色前后'],['在线工具箱','tools','box','图片、音视频与设备检测'],['AI 导航','ai','ai','找助手，比较模型与价格'],['游戏中心','game','game','小游戏、限免与新作发售'],['视频专区','video','play','B站、YouTube 站内播放'],['影视放映室','cinema','film','电影与动漫站点收藏'],['科技新闻','news','news','国内外资讯、AI 模型与标题翻译']];
 const tools=['图片压缩与转换','二维码生成器','RGB / HEX 转换','随机密码生成器','Markdown 编辑器','屏幕刷新率测试','鼠标回报率估算','键盘按键测试','批量转图与裁剪','EXIF 查看与清除','视频逐帧提取','视频转 GIF','视频码率计算','音频转换与提取','音频频谱分析','屏幕坏点与颜色','鼠标双击测试','手柄摇杆测试','耳机左右声道','JSON 格式化','HTML 实时预览','正则表达式','进制转换','时间戳转换','文件哈希校验','二维码识别','URL 编解码'];
 const entries=sections.map(([n,k,ic,d])=>[n,'/'+k+'/',d]);
 entries.push(['小游戏专区','/game/arcade/','街机 · 休闲']);

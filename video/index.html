@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频专区 · SnowmanLab</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/calendar.js"></script><script defer src="/assets/site.js"></script><script defer src="/video/watch.js"></script>
+<style>
+main.lab{margin:32px auto 76px}#videos header,.vrow,.by{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#videos small{font:700 12px monospace;letter-spacing:.13em;color:var(--ink)}#videos h1{font-size:clamp(30px,4vw,46px);margin:3px 0 0;letter-spacing:-.04em}
+#videos form{display:flex;gap:8px;padding:16px 0;border-block:1px solid var(--edge);margin-top:18px}#url{flex:1}#catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px;margin-top:18px}
+#catalog .open{text-align:left;background:none;border:none;padding:0;width:100%}
+.poster{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:14px;color:white;background:linear-gradient(115deg,#102c47,#304472)}
+.poster img,.poster:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .28s}
+.poster:after{content:"";background:linear-gradient(#0005,transparent 40%,transparent 65%,#0006)}
+.open:hover img{transform:scale(1.04)}.poster span,.poster i,.poster em{position:absolute;z-index:1;font:600 12px Arial;padding:5px 8px;border-radius:6px;background:#070c19cf}
+.poster span{top:12px;left:12px}.poster em{bottom:10px;right:12px}.poster i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #fffa;font-size:18px;background:#06111e88;padding-left:11px}
+.open:hover i{color:#092131;background:#87ecff}.open strong{display:block;font-size:17px;line-height:1.45;margin-top:12px;overflow-wrap:anywhere}
+#videos .by{margin-top:6px;justify-content:start;font-size:13px;color:var(--sub);gap:8px}
+#videos .by button{padding:3px 9px;font-size:13px}.by button:first-of-type{margin-left:auto}
+#player{width:min(1050px,96vw);max-width:96vw;max-height:96dvh;background:var(--surface);border:1px solid var(--edge);color:var(--fg);padding:14px;border-radius:16px;margin:auto}
+#player::backdrop{background:#020611de}body:has(#player[open]){overflow:hidden}
+#player h2{font-size:17px;margin:0;flex:1;overflow-wrap:anywhere}
+#stage iframe{width:100%;height:100%;border:0;display:block}
+#stage{background:#000;aspect-ratio:16/9;margin:12px auto;width:min(100%,122vh)}
+#player .flex{font-size:14px}#player .flex button,#player .flex a{padding:7px 10px}
+@media(max-width:950px){#catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:630px){#catalog{grid-template-columns:1fr;gap:23px}main.lab{margin-top:18px}#query{width:100%}#player{padding:8px}#player h2{font-size:14px}#videos .flex{gap:5px}#videos .flex button{padding:7px 9px}}
+</style></head>
+<body><div id="slbar"></div><main class="lab" id="videos">
+<header><div><small>SNOWMAN / VIDEO</small><h1>视频专区</h1></div><a class="link" href="/cinema/">影视放映室 ↗</a></header>
+<form><input id="url" type="text" maxlength="1000" placeholder="粘贴 BV 号、B站或 YouTube 视频链接" aria-label="视频地址" required><button class="primary">站内播放</button></form>
+<p id="hint" role="status">只在打开播放器时加载第三方视频。收藏保存在本机浏览器。</p>
+<div class="vrow"><div class="flex" id="cats"></div><input id="query" type="search" placeholder="搜索视频、作者或 BV 号" aria-label="搜索视频"></div>
+<div id="catalog"></div><p id="empty" role="status">正在加载…</p>
+</main>
+<dialog id="player" class="lab" aria-labelledby="title"><div class="vrow"><h2 id="title"></h2><button id="close" aria-label="关闭播放器">✕</button></div>
+<div id="stage"></div><div class="flex"><button id="star"></button><button id="copy">复制视频链接</button><a class="act" id="origin" target="_blank" rel="noopener noreferrer">原站观看 ↗</a></div>
+<p>点击播放器内的播放键开始观看。若视频限制站外播放或加载失败，请用原站观看。</p></dialog></body></html>

@@ -10,7 +10,7 @@ pause.onclick=()=>{paused=!paused;cycle()};prev.onclick=()=>show(slide-1);next.o
 function tick(){let r=calendar27.find(a=>Date.parse(a[3])>Date.now());if(!r){$('#racename').textContent='F1 · 查看赛历';$('time').textContent=$('#lefttime').textContent='';return}
 let t=Date.parse(r[3]),s=Math.ceil((t-Date.now())/1000);$('#racename').textContent='F1 · '+r[0]+'大奖赛';$('time').textContent=new Date(t+28800000).toISOString().slice(5,16).replace('T',' ')+' 北京时间';$('#lefttime').textContent=Math.floor(s/86400)+' 天 '+[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}
 tick();setInterval(tick,1000);$('#days').textContent='网站已运行 '+Math.floor((Date.now()-Date.parse('2026-12-15T00:00:00+08:00'))/86400000)+' 天';
-const pics={ai:'/ai/dragon.webp',game:'/assets/game.webp',cinema:'/cinema/cover-v2.webp?v=1b89334',tools:'/assets/keys.webp'};
+const pics={video:"/cinema/hero-v2.webp",ai:'/ai/dragon.webp',game:'/assets/game.webp',cinema:'/cinema/cover-v2.webp?v=1b89334',tools:'/assets/keys.webp'};
 const observer=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('revealed');observer.unobserve(target)}}));
 function paint(){
  const entries=tab===1?fav():tab===2?recent():sections.map(([n,k,ic,d])=>[n,'/'+k+'/',d]);
