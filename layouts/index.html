@@ -89,9 +89,9 @@ function tick(){let c=$('#count');if(!c)return;let n=Math.max(0,Math.floor(((gp?
 function show(k){if(k==='o'){location.href='/';return}document.body.className=k;$('#content').innerHTML=views[k]();document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mode===k);b.onclick=()=>{if(b.dataset.mode==='o'){location.href='/';return}history.replaceState(null,'','#'+b.dataset.mode);show(b.dataset.mode);$('.switch summary').focus({preventScroll:true})}});try{localStorage.setItem('snow.layout',k)}catch{}tick();scrollTo(0,0)}
 document.addEventListener('click',e=>{if(!e.target.closest('.switch'))$('.switch').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.switch').open=false});
-const options=[...sections,...tools.map(([n,k])=>[n,'tools/'+k]),...games.map(([n,k])=>[n,'game/'+k])];
+const options=[...sections,['X 媒体保存','tools/27'],...tools.map(([n,k])=>[n,'tools/'+k]),...games.map(([n,k])=>[n,'game/'+k])];
 function find(){$('.switch').open=false;$('dialog').showModal();$('#q').value='';$('#q').oninput();$('#q').focus()}
-$('#q').oninput=()=>$('#results').innerHTML=options.filter(([n])=>n.toLowerCase().includes($('#q').value.toLowerCase())).map(([n,k])=>`<a href="#${k}">${n}${ico}</a>`).join('')||'无匹配';
+$('#q').oninput=()=>$('#results').innerHTML=options.filter(([n,k])=>(n+(k==='tools/27'?' Twitter 推特 X媒体下载 X下载 X视频 X图片 视频下载 图片下载 动图下载 GIF MP4 JPG':'')).toLowerCase().replace(/\s/g,'').includes($('#q').value.toLowerCase().replace(/\s/g,''))).map(([n,k])=>`<a href="#${k}">${n}${ico}</a>`).join('')||'无匹配';
 document.addEventListener('click',e=>{let a=e.target.closest('a');if(!a||a.target)return;e.preventDefault();$('dialog').close();let k=a.hash.slice(1);if(!k){scrollTo(0,0);return}
 if(k==='news'){location.href='/news/';return}
 k=k.replace(/^tools\/(\d+)$/,'tools/#tool-$1').replace(/^game\/(?!arcade)(.+)$/,'game/arcade/#$1');location.href='/'+k+(k.includes('#')?'':'/')});

@@ -1,8 +1,8 @@
 (()=>{
-const Q=id=>document.getElementById(id),menu=Q('menu'),nav=Q('toolnav'),titles=SL.tools,groups=['全部','图像','音视频','外设','开发与实用'],types=[1,4,1,4,4,3,3,3,1,1,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,4,4];
+const Q=id=>document.getElementById(id),menu=Q('menu'),nav=Q('toolnav'),titles=SL.tools,groups=['全部','图像','音视频','外设','开发与实用'],types=[1,4,1,4,4,3,3,3,1,1,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,4,4,2];
 nav.innerHTML=`<div class="flex">${groups.map((g,i)=>`<button aria-pressed="${!i}">${g}</button>`).join('')}<input type="search" placeholder="查找工具" aria-label="查找工具"></div><p id="num24"></p>`;
 let group=0;
-function filter(){let n=0;[...menu.children].forEach((b,i)=>{b.hidden=(group&&types[i]!==group)||!titles[i].toLowerCase().includes(nav.querySelector('input').value.trim().toLowerCase());if(!b.hidden)n++});Q('num24').textContent=n?'共 '+n+' 个工具':'没有匹配项，请更换关键词或分类。'}
+function filter(){let n=0;[...menu.children].forEach((b,i)=>{b.hidden=(group&&types[i]!==group)||!(titles[i]+(i===27?' Twitter 推特 X媒体下载 X下载 X视频 X图片 视频下载 图片下载 动图下载 GIF MP4 JPG':'')).toLowerCase().replace(/\s/g,'').includes(nav.querySelector('input').value.toLowerCase().replace(/\s/g,''));if(!b.hidden)n++});Q('num24').textContent=n?'共 '+n+' 个工具':'没有匹配项，请更换关键词或分类。'}
 nav.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{group=i;nav.querySelectorAll('button').forEach(a=>a.setAttribute('aria-pressed',a===b));filter()});nav.querySelector('input').oninput=filter;
 titles.forEach((n,i)=>{let b=menu.children[i]||document.createElement('button');b.className='tile';b.innerHTML='<small>'+groups[types[i]]+'　↘</small>'+n;b.onclick=()=>{if(location.hash==='#tool-'+i)Q('name').scrollIntoView();else location.hash='tool-'+i};if(!b.parentNode)menu.append(b)});filter();
 const input=(accept,m='')=>`<input type="file" id="source" accept="${accept}" ${m}>`,num=(id,n,title,min=0,max=9999999)=>`<label>${title} <input type="number" style="width:104px" id="${id}" value="${n}" min="${min}" max="${max}" step="any"></label>`,btn=(s='开始处理',id='start')=>`<button id="${id}">${s}</button>`,area=`<textarea id="text24" placeholder="在这里输入内容"></textarea>`;
@@ -28,7 +28,18 @@ input('*/*')+'<select id="algo"><option>SHA-256</option><option>SHA-384</option>
 input('image/*')+btn('识别二维码'),
 area+btn('编码')+btn('解码','decode')];
 window.moreTools=i=>{
- Q('name').textContent=titles[i];Q('err').textContent='';Q('work').innerHTML='<div class="flex">'+modules[i-8]+'</div><pre id="reply" style="white-space:pre-wrap;word-break:break-all"></pre><div id="exports" class="flex"></div>';
+ Q('name').textContent=titles[i];Q('err').textContent='';
+ if(i===27){
+  const host=document.createElement('div');
+  host.textContent='正在加载媒体保存工具…';
+  Q('work').replaceChildren(host);
+  let dispose;
+  import('/tools/x/saver.js').then(({mount})=>{
+   if(host.isConnected)dispose=mount(host,async()=>{await library('media');return window.GIF});
+  }).catch(()=>{if(host.isConnected)host.textContent='加载失败，请检查网络后刷新页面。'});
+  return ()=>{dispose?.();host.remove()};
+ }
+ Q('work').innerHTML='<div class="flex">'+modules[i-8]+'</div><pre id="reply" style="white-space:pre-wrap;word-break:break-all"></pre><div id="exports" class="flex"></div>';
  const output=Q('reply'),links=Q('exports'),source=Q('source'),video=Q('film24'),urls=[],closers=[];let disposed=false,audio;
  const reply=s=>output.textContent=s,url=blob=>{let u=URL.createObjectURL(blob);urls.push(u);return u};
  const add=(blob,name)=>{if(disposed)return;if(!blob)throw Error('浏览器无法编码该文件');let a=document.createElement('a');a.className='act';a.href=url(blob);a.download=name;a.textContent='下载 '+name+' · '+(blob.size/1024).toFixed(1)+' KB';links.append(a)};

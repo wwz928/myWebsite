@@ -29,7 +29,7 @@ addEventListener('DOMContentLoaded',()=>{
  el.onpointerleave=()=>el.style.transform='';
  });
 });
-</script><link rel="stylesheet" href="/assets/site.css"><script src="/assets/calendar.js" defer></script><script src="/assets/site.js" defer></script></head><body class="page-tools"><div id="slbar"></div><main><h1>在线工具箱</h1><small>TOOLS　/　浏览器本地处理</small><div id="toolnav" class="lab"></div><div id="menu"></div><article class="lab"><h2 id="name"></h2><div id="work"></div><div id="err" role="alert"></div></article></main>
+</script><link rel="stylesheet" href="/assets/site.css"><script src="/assets/calendar.js" defer></script><script src="/assets/site.js?x=1" defer></script></head><body class="page-tools"><div id="slbar"></div><main><h1>在线工具箱</h1><small>TOOLS　/　本地处理与在线工具</small><div id="toolnav" class="lab"></div><div id="menu"></div><article class="lab"><h2 id="name"></h2><div id="work"></div><div id="err" role="alert"></div></article></main>
 <script>
 const $=id=>document.getElementById(id),names=['图片压缩与转换','二维码生成器','RGB / HEX 转换','随机密码生成器','Markdown 编辑器','屏幕刷新率测试','鼠标回报率估算','键盘按键测试'];
 let clean=()=>{},version=0;
@@ -96,4 +96,4 @@ async function openTool(i){
  if(i===7){const held=new Set(),pad=$('pad');pad.onkeydown=pad.onkeyup=e=>{if(e.key==='Tab')return;e.preventDefault();if(e.type==='keydown')held.add(e.code);else held.delete(e.code);out.textContent=held.size?'按下 '+[...held].join(' + '):'已释放 '+e.code};pad.onblur=()=>{held.clear();out.textContent=''};pad.focus({preventScroll:true})}
 }
 names.forEach((n,i)=>{const b=document.createElement('button');b.className='tile';b.innerHTML='<small>0'+(i+1)+'　↘</small>'+n;b.onclick=()=>location.hash='tool-'+i;$('menu').append(b)});openTool(0)
-</script><script defer src="/tools/upgrade.js"></script></body></html>
+</script><script defer src="/tools/upgrade.js?x=1"></script></body></html>
