@@ -43,6 +43,12 @@ dialog{background:var(--panel);border:1px solid var(--line);color:var(--fg);padd
 #notice.bad{color:var(--fg)}
 input,select,.fields>*{min-width:0}
 @media(max-width:480px){#help span,.example>span{display:none}.intro p{font-size:14px}.example{gap:8px}.example button+button{padding-left:8px}.format button{padding:10px}}
+
+.fitRow{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;cursor:pointer}
+.fitRow input{width:18px;height:18px;margin:0;accent-color:var(--key)}
+#fitInfo{display:block;margin:9px 0 12px;padding:10px 12px;border-radius:10px;background:var(--tint);color:var(--key);font-size:14px;font-variant-numeric:tabular-nums}
+.fields select:disabled{opacity:.68;cursor:default}
+#progress{overflow-wrap:anywhere;font-size:14px}
 </style><section class="hero">
 <div class="intro"><p>粘贴 X 或 Twitter 公开帖子链接，保存图片、视频和动图。</p><button id="help" aria-label="使用说明"><i data-i="help"></i><span>使用说明</span></button></div>
 <form><i data-i="link"></i><input type="text" id="url" autocomplete="off" spellcheck="false" aria-label="X 帖子或媒体链接" placeholder="粘贴 X 或 Twitter 帖子链接…" maxlength="4096" required><button type="button" aria-label="清空" id="clear" hidden><i data-i="close"></i></button><button type="button" id="paste" aria-label="粘贴"><i data-i="paste"></i><span>粘贴</span></button><button class="primary" id="go">解析媒体 <i data-i="arrow"></i></button></form>
@@ -61,7 +67,10 @@ input,select,.fields>*{min-width:0}
 <a href="/tools/licenses.txt" target="_blank" rel="noopener">开源许可 · gifenc</a></dialog>
 <dialog id="viewer"><div class="bar"><h2 id="viewtitle"></h2><button class="close" aria-label="关闭"><i data-i="close"></i></button></div><div id="stage"></div><p id="viewnote"></p><div class="row" id="viewactions"></div></dialog>
 <dialog id="convert"><div class="bar"><h2>导出 GIF 动图</h2><button class="close" aria-label="关闭"><i data-i="close"></i></button></div>
-<div class="fields"><label>起点（秒）<input id="start" type="number" min="0" value="0" step="0.1"></label><label>时长（秒）<input id="length" type="number" min=".2" max="30" step=".1" value="5"></label><label>宽度上限<select id="width"><option>320</option><option selected>480</option><option>640</option></select></label><label>帧率<select id="fps"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label></div><p>最多 240 帧，超过视频结尾自动截断。GIF 不保留声音。</p><div class="row"><button id="gifgo" class="primary">转换并保存</button><span id="progress" role="status"></span></div></dialog>
+<div class="fields"><label>起点（秒）<input id="start" type="number" min="0" value="0" step="0.1"></label><label>时长（秒）<input id="length" type="number" min=".2" max="30" step=".1" value="5"></label><label>宽度上限<select id="width"><option>320</option><option selected>480</option><option>640</option></select></label><label>帧率<select id="fps"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label></div>
+<label class="fitRow"><input type="checkbox" id="autoFit" checked>自动适配（推荐）</label>
+<output id="fitInfo" aria-live="polite"></output>
+<p>按原比例导出，不放大原视频。每次最多 30 秒、240 帧，超出结尾自动截断。GIF 不保留声音。</p><div class="row"><button id="gifgo" class="primary">转换并保存</button><span id="progress" role="status"></span></div></dialog>
 `;
 const theme=()=>host.classList.toggle('light',document.documentElement.dataset.theme==='light');
 const observer=new MutationObserver(theme);
@@ -173,7 +182,7 @@ function card(a,i){
  thumb.ariaLabel='预览 '+a.title;sel.ariaLabel='选择格式或画质';note.setAttribute('role','status');
  const pic=make(a.video&&!a.poster?'video':'img');
  pic.referrerPolicy='no-referrer';pic.onerror=()=>{if(!a.video&&remote(a.alt)&&pic.src!==remote(a.alt).href){pic.src=a.alt;return}pic.hidden=true;note.textContent='预览不可用，仍可尝试保存或打开源文件。'};
- if(pic.tagName==='VIDEO'){pic.preload='metadata';pic.muted=true;pic.playsInline=true;pic.onloadedmetadata=()=>{a.w=pic.videoWidth;a.h=pic.videoHeight;a.duration=pic.duration;refresh()}}
+ if(pic.tagName==='VIDEO'){pic.preload='metadata';pic.muted=true;pic.playsInline=true;pic.onloadedmetadata=()=>{a.w=pic.videoWidth;a.h=pic.videoHeight;a.duration=pic.duration;refresh();if(dlg.open&&current===a&&!$('#gifgo').disabled)syncFit()}}
  else {pic.alt='';pic.loading='lazy';pic.onload=()=>{if(!a.video){a.w=pic.naturalWidth;a.h=pic.naturalHeight;refresh()}}}
  const badge=make('span','caption',a.gif?'GIF · MP4':a.ext.toUpperCase()),zoom=make('i','zoom');zoom.innerHTML=ico(a.video?'play':'eye');thumb.append(pic,badge,zoom);
  if(a.duration)thumb.append(make('em','clock',Math.floor(a.duration/60)+':'+String(Math.floor(a.duration%60)).padStart(2,'0')));
@@ -258,9 +267,54 @@ async function transcode(b,ext){
 function errorMsg(e){return e.name==='Error'?e.message:'读取或转换失败，请重试或保存源文件。'}
 const dlg=$('#convert'),progress=$('#progress');
 let current,conversion;
+const fit=$('#autoFit'),info=$('#fitInfo'),widthField=$('#width'),rateField=$('#fps');
+let manualWidth=widthField.value,manualRate=rateField.value;
+function plan(w,h,duration){
+ const start=$('#start').valueAsNumber,len=$('#length').valueAsNumber;
+ if(!(start>=0&&len>=.2&&len<=30))fail('请检查起点和时长（0.2–30 秒）。');
+ if(duration>0&&start>=duration)fail('起点必须小于视频时长。');
+ const seconds=duration>0?Math.min(len,duration-start):len;
+ const fps=fit.checked?[20,16,12,8].find(n=>n*seconds<=240):+rateField.value;
+ const count=Math.ceil(seconds*fps);
+ if(count>240)fail('超过 240 帧，请缩短时长或降低帧率。');
+ if(count<2)fail('片段过短，请调整起点或时长。');
+ // Keep long or portrait clips within a pixel budget, without stretching small sources.
+ const maxPixels=fit.checked?Math.min(409600,32000000/count):Infinity;
+ const scale=w&&h?Math.min(1,(fit.checked?640:+widthField.value)/w,960/h,Math.sqrt(maxPixels/(w*h))):0;
+ const width=scale?Math.max(1,Math.round(w*scale)):0,height=scale?Math.max(1,Math.round(h*scale)):0;
+ return {start,seconds,width,height,fps,count}
+}
+function syncFit(actual){
+ const locked=$('#gifgo').disabled;
+ fit.disabled=$('#start').disabled=$('#length').disabled=locked;
+ widthField.disabled=rateField.disabled=locked||fit.checked;
+ let result;
+ try{
+  const variant=current.variants?.[current.index||0];
+  result=actual||plan(variant?.w||current.w,variant?.h||current.h,current.duration);
+ }catch(err){info.textContent=err.message;return}
+ const {start,seconds,width,height,fps,count}=result;
+ if(fit.checked){
+  widthField.value=String([320,480,640].find(n=>n>=width)||640);
+  rateField.value=String(fps);
+ }
+ const time=n=>Number(n.toFixed(3));
+ info.textContent=(width?width+' × '+height:'读取视频后确定尺寸')+' · '+fps+' 帧/秒 · '+count+' 帧 · '+time(start)+'–'+time(start+seconds)+' 秒';
+}
+fit.onchange=()=>{
+ if(fit.checked){manualWidth=widthField.value;manualRate=rateField.value}
+ else{widthField.value=manualWidth;rateField.value=manualRate}
+ progress.textContent='';syncFit()
+};
+for(const field of [$('#start'),$('#length'),widthField,rateField]){
+ field.oninput=()=>{progress.textContent='';syncFit()}
+}
 async function saveOne(a,btn,note){
  if(a.out==='gif'){
-  current=a;$('#start').value=0;$('#length').value=a.duration?Math.min(5,Math.max(.2,Math.ceil(a.duration*10)/10)):5;
+  current=a;$('#start').value=0;
+  const duration=a.duration||30;
+  $('#length').value=Math.min(fit.checked?30:5,Math.max(.2,Math.ceil(duration*10)/10));
+  syncFit();
   progress.textContent='';dlg.showModal();return
  }
  const signal=abort.signal;
@@ -318,20 +372,18 @@ function waitVideo(v,event,signal){
 }
 dlg.onclose=()=>conversion?.abort();
 $('#gifgo').onclick=async()=>{
- const start=$('#start').valueAsNumber,len=$('#length').valueAsNumber,fps=+$('#fps').value,width=+$('#width').value;
- if(!(start>=0&&len>=.2&&len<=30)){progress.textContent='请检查起点和时长（0.2–30 秒）。';return}
+ try{plan(0,0,current.duration)}catch(err){progress.textContent=err.message;return}
  const a=current,ctrl=conversion=new AbortController(),signal=AbortSignal.any([ctrl.signal,abort.signal]),v=make('video'),c=make('canvas');
  const update=s=>{if(!signal.aborted)progress.textContent=s};
- let url;$('#gifgo').disabled=true;update('准备视频…');
+ let url,actual;$('#gifgo').disabled=true;syncFit();update('准备视频…');
  try{
   const [codec,{blob}]=await Promise.all([loadCodec(),read(a,signal,update)]);signal.throwIfAborted();
   url=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.preload='auto';
   const ready=waitVideo(v,'loadeddata',signal);v.src=url;await ready;
-  if(!isFinite(v.duration)||start>=v.duration)fail('起点必须小于视频时长。');
-  const count=Math.ceil(Math.min(len,v.duration-start)*fps);
-  if(count>240)fail('超过 240 帧，请缩短时长或降低帧率。');
-  if(count<2)fail('片段过短，请调整起点或时长。');
-  const scale=Math.min(1,width/v.videoWidth,960/v.videoHeight),w=c.width=Math.max(1,Math.round(v.videoWidth*scale)),h=c.height=Math.max(1,Math.round(v.videoHeight*scale));
+  if(!Number.isFinite(v.duration)||!v.duration||!v.videoWidth||!v.videoHeight)fail('无法读取视频尺寸或时长。');
+  actual=plan(v.videoWidth,v.videoHeight,v.duration);syncFit(actual);
+  const {start,count,fps,width:w,height:h}=actual;
+  c.width=w;c.height=h;
   const ctx=c.getContext('2d',{willReadFrequently:true}),gif=codec.GIFEncoder();
   for(let i=0;i<count;i++){
    signal.throwIfAborted();let time=start+i/fps;
@@ -343,7 +395,7 @@ $('#gifgo').onclick=async()=>{
   }
   signal.throwIfAborted();gif.finish();download(new Blob([gif.bytes()],{type:'image/gif'}),a.title+'.gif',progress)
  }catch(e){update(errorMsg(e))}
- finally{v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url);c.width=c.height=0;$('#gifgo').disabled=false}
+ finally{v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url);c.width=c.height=0;$('#gifgo').disabled=false;if(dlg.open)syncFit(actual)}
 };
 samples();
 return ()=>{
