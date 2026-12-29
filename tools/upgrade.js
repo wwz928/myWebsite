@@ -1,10 +1,10 @@
 (()=>{
-const Q=id=>document.getElementById(id),menu=Q('menu'),nav=Q('toolnav'),titles=SL.tools,groups=['全部','图像','音视频','外设','开发与实用'],types=[1,4,1,4,4,3,3,3,1,1,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,4,4,2];
+const Q=id=>document.getElementById(id),menu=Q('menu'),nav=Q('toolnav'),titles=[...SL.tools,'雪人扫描 · 拍照转 PDF'],groups=['全部','图像','音视频','外设','开发与实用'],types=[1,4,1,4,4,3,3,3,1,1,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,4,4,2,1];
 nav.innerHTML=`<div class="flex">${groups.map((g,i)=>`<button aria-pressed="${!i}">${g}</button>`).join('')}<input type="search" placeholder="查找工具" aria-label="查找工具"></div><p id="num24"></p>`;
 let group=0;
 function filter(){let n=0;[...menu.children].forEach((b,i)=>{b.hidden=(group&&types[i]!==group)||!(titles[i]+(i===27?' Twitter 推特 X媒体下载 X下载 X视频 X图片 视频下载 图片下载 动图下载 GIF MP4 JPG':'')).toLowerCase().replace(/\s/g,'').includes(nav.querySelector('input').value.toLowerCase().replace(/\s/g,''));if(!b.hidden)n++});Q('num24').textContent=n?'共 '+n+' 个工具':'没有匹配项，请更换关键词或分类。'}
 nav.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{group=i;nav.querySelectorAll('button').forEach(a=>a.setAttribute('aria-pressed',a===b));filter()});nav.querySelector('input').oninput=filter;
-titles.forEach((n,i)=>{let b=menu.children[i]||document.createElement('button');b.className='tile';b.innerHTML='<small>'+groups[types[i]]+'　↘</small>'+n;b.onclick=()=>{if(location.hash==='#tool-'+i)Q('name').scrollIntoView();else location.hash='tool-'+i};if(!b.parentNode)menu.append(b)});filter();
+titles.forEach((n,i)=>{let b=menu.children[i]||document.createElement('button');b.className='tile';b.innerHTML='<small>'+groups[types[i]]+'　↘</small>'+n;b.onclick=()=>{if(i===28){location.href='/tools/scan/';return}if(location.hash==='#tool-'+i)Q('name').scrollIntoView();else location.hash='tool-'+i};if(!b.parentNode)menu.append(b)});filter();
 const input=(accept,m='')=>`<input type="file" id="source" accept="${accept}" ${m}>`,num=(id,n,title,min=0,max=9999999)=>`<label>${title} <input type="number" style="width:104px" id="${id}" value="${n}" min="${min}" max="${max}" step="any"></label>`,btn=(s='开始处理',id='start')=>`<button id="${id}">${s}</button>`,area=`<textarea id="text24" placeholder="在这里输入内容"></textarea>`;
 const vid=input('video/*')+'<video id="film24" controls muted playsinline style="width:100%;max-height:400px;background:#000;display:block"></video>';
 const modules=[
@@ -90,6 +90,6 @@ window.moreTools=i=>{
  if(i===26){go(()=>reply(encodeURIComponent(value())));action('decode',()=>reply(decodeURIComponent(value())))}
  return ()=>{disposed=true;video?.pause();closers.forEach(fn=>fn());urls.forEach(u=>URL.revokeObjectURL(u));audio?.close()}
 };
-function route(){const m=location.hash.match(/^#tool-(\d+)$/);let i=m?Number(m[1]):0;if(!titles[i])return;openTool(i);[...menu.children].forEach((b,j)=>b.classList.toggle('active',j===i));if(m)requestAnimationFrame(()=>Q('name').scrollIntoView({block:'start'}))}
+function route(){const m=location.hash.match(/^#tool-(\d+)$/);let i=m?Number(m[1]):0;if(i===28){location.replace('/tools/scan/');return}if(!titles[i])return;openTool(i);[...menu.children].forEach((b,j)=>b.classList.toggle('active',j===i));if(m)requestAnimationFrame(()=>Q('name').scrollIntoView({block:'start'}))}
 addEventListener('hashchange',route);route();
 })();
