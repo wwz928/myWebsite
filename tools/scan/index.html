@@ -18,7 +18,7 @@ body.cropping #view{max-height:62vh}body.cropping #stage{padding:10px}body.cropp
 <canvas id="lens" width="120" height="120" hidden></canvas><header><b>▣ 雪人扫描</b><small>SnowmanLab　·　本地处理</small></header>
 <article><main><div id="stage"><div id="empty">
 <svg width="142" height="130" viewBox="0 0 142 130"><rect x="35" y="16" width="79" height="103" rx="8" fill="#badfd8" transform="rotate(9 70 65)"/><rect x="29" y="10" width="80" height="105" rx="8" fill="white" stroke="#bfd3d4"/><path stroke="#87aaa9" stroke-width="5" d="M43 32h33M43 46h52M43 60h52M43 74h41M43 88h50"/><path stroke="#008679" stroke-width="3" fill="none" d="M12 32V7h22M106 7h22v25M12 96v25h22M106 121h22V96M4 66h133"/></svg>
-<h3>把纸张变成 PDF</h3><small>拍摄试卷、笔记，自动识别四角并校正</small></div><canvas hidden id="view"></canvas></div>
+<h3>把纸张变成 PDF</h3><small>拍摄试卷、笔记，自动识别纸张边缘并校正</small></div><canvas hidden id="view"></canvas></div>
 <small id="status"></small><footer hidden id="edit"><button id="crop">四角校正</button><button id="again">重新识别</button><button id="all">全图</button><button id="rotate">↻ 旋转</button><button id="reset">还原</button></footer>
 <div id="panel" hidden><div id="mode" aria-label="滤镜"></div>
 <details><summary>手动调整</summary><label class="tune">亮度<input type="range" min="-60" max="60" id="t0"><output id="n0"></output></label><label class="tune">对比度<input type="range" min="-60" max="60" id="t1"><output id="n1"></output></label><label class="tune">锐度<input type="range" min="0" max="100" id="t2"><output id="n2"></output></label><section><small id="hint"></small><button id="zero">重置参数</button></section></details></div>
@@ -173,7 +173,7 @@ function detect(img){
  function check(p,n){
   if(!p)return
   let area=(cross(p[0],p[1],p[2])+cross(p[0],p[2],p[3]))/2
-  if(area<N*.14||n<area*.46||n>area*1.1)return
+  if(area<N*.095||(n!==null&&(n<area*.46||n>area*1.1)))return
   let strength=0
   for(let i=0;i<4;i++){
    let a=p[i],b=p[(i+1)%4],len=dist(a,b),dx=(b[0]-a[0])/len,dy=(b[1]-a[1])/len
@@ -182,8 +182,12 @@ function detect(img){
    for(let j=2;j<39;j++){
     let u=a[0]+dx*len*j/40,v=a[1]+dy*len*j/40
     function sample(r){let X=Math.round(u-dy*r),Y=Math.round(v+dx*r);return X<0||Y<0||X>=w||Y>=h?NaN:L[Y*w+X]}
-    let diff=Math.max(sample(2),sample(4))-sample(-3)
-    if(diff>9){hits++;contrast+=Math.min(1,diff/60)}
+    let diff=Math.max(Math.abs(sample(2)-sample(-3)),Math.abs(sample(4)-sample(-3)))
+    if(diff<12){
+     let I=4*(Math.round(v+dx*3)*w+Math.round(u-dy*3)),J=4*(Math.round(v-dx*3)*w+Math.round(u+dy*3))
+     diff=Math.max(diff,Math.abs(d[I]-d[J])*.7,Math.abs(d[I+2]-d[J+2])*.7)
+    }
+    if(diff>6){hits++;contrast+=Math.min(1,diff/60)}
    }
    if(hits<19)return
    strength+=(hits+contrast)/74
@@ -206,6 +210,54 @@ function detect(img){
    check(quad(pts),n)
   }
  }
+ // Independent gradient contours for shaded sheets and colored backgrounds.
+ const E=new Uint8Array(N),S=new Uint8Array(N)
+ for(let i=w+1;i<N-w-1;i++)S[i]=(L[i]*4+L[i-1]+L[i+1]+L[i-w]+L[i+w])/8
+ function delta(i,j){return Math.max(Math.abs(S[i]-S[j]),Math.abs(d[4*i]-d[4*j])*.65,Math.abs(d[4*i+2]-d[4*j+2])*.65)}
+ for(let y=3;y<h-3;y++)for(let i=y*w+3;i<(y+1)*w-3;i++)E[i]=Math.max(delta(i-1,i+1),delta(i-w,i+w))
+ for(let t of [32,14,6]){
+  seen.fill(0)
+  for(let i=0;i<N;i++){
+   if(seen[i]||E[i]<t)continue
+   let n=1;seen[i]=1;Q[0]=i
+   for(let j=0;j<n;j++)for(let r=-2;r<=2;r++)for(let k=Q[j]+r*w-2;k<=Q[j]+r*w+2;k++){
+    if(!seen[k]&&E[k]>=t){Q[n++]=k;seen[k]=1}
+   }
+   if(n<Math.min(w,h)*.6)continue
+   let pts=[],lo=new Int32Array(h).fill(w),hi=new Int32Array(h).fill(-1)
+   for(let j=0;j<n;j++){let k=Q[j],y=k/w|0,x=k%w;lo[y]=Math.min(lo[y],x);hi[y]=Math.max(hi[y],x)}
+   for(let y=0;y<h;y++)if(hi[y]>=0)pts.push([lo[y],y],[hi[y],y])
+   let q=quad(pts)
+   if(q)check(q,null)
+  }
+ }
+ if(!best)return null
+ // Fit each side to local intensity transitions. Reject inconsistent offsets.
+ let lines=best.map((a,i)=>{
+  let b=best[(i+1)%4],len=dist(a,b),dx=(b[0]-a[0])/len,dy=(b[1]-a[1])/len,samples=[]
+  for(let j=4;j<=76;j++){
+   let t=len*j/80,u=a[0]+dx*t,v=a[1]+dy*t,strong=0,z=0
+   function at(r){let x=Math.round(u-r*dy),y=Math.round(v+r*dx);return x<0||x>=w||y<0||y>=h?NaN:y*w+x}
+   for(let r=-6;r<=6;r+=.5){
+    let lo=at(r-1),hi=at(r+1),weight=Math.max(Math.abs(L[lo]-L[hi]),delta(lo,hi))/(1+.05*r*r)
+    if(weight>strong){strong=weight;z=r}
+   }
+   if(strong>4)samples.push([t,z])
+  }
+  let m=0,k=0
+  for(let tol of [7,2.4,1.35]){
+   let X=0,Y=0,XX=0,XY=0,n=0
+   for(let [x,y] of samples)if(Math.abs(y-m*x-k)<tol){X+=x;Y+=y;XX+=x*x;XY+=x*y;n++}
+   if(n<30)break
+   m=(n*XY-X*Y)/(n*XX-X*X);k=(Y-m*X)/n
+  }
+  return [a[0]-dy*k,a[1]+dx*k,dx-dy*m,dy+dx*m]
+ })
+ best=best.map((p,i)=>{
+  let [x,y,a,b]=lines[i],[u,v,c,e]=lines.at(i-1),t=((u-x)*e-(v-y)*c)/(a*e-b*c)
+  let q=[x+a*t,y+b*t]
+  return dist(p,q)<7&&q[0]>=0&&q[1]>=0&&q[0]<w&&q[1]<h?q:p
+ })
  return best&&best.map(([x,y])=>[(x+.5)*img.width/w,(y+.5)*img.height/h])
 }
 function full(a){return [[0,0],[a.width,0],[a.width,a.height],[0,a.height]]}
