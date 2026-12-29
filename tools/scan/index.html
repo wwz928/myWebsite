@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>雪人扫描 · SnowmanLab</title>
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>雪人文档中心 · SnowmanLab</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:960px;padding:18px;background:#f3f6f7;color:#152e36;font:15px system-ui}header,section,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}b{font-size:19px}small,p{color:#60757b}main,aside{background:white;border:1px solid #dfe7ea;border-radius:20px;padding:16px;min-width:0}article{display:grid;grid-template-columns:1fr 280px;gap:16px}button,select,input,label{font:inherit;color:inherit;background:#edf3f4;border:none;border-radius:11px;padding:11px;cursor:pointer;min-width:0;text-align:center}button:hover,label:hover{filter:brightness(.94)}.go{background:#007c70;color:white;font-weight:600}button:disabled{opacity:.45}#stage{display:grid;place-items:center;min-height:340px;padding:16px;background:radial-gradient(#cedcde .8px,transparent 1px) 0 0/16px 16px,#f2f7f7;border-radius:14px;text-align:center}canvas{max-width:100%;max-height:54vh;touch-action:none;box-shadow:0 4px 16px #173a4222}section{margin-top:14px}section>*{flex:1}aside>*{width:100%;margin-bottom:12px}aside small{display:block;text-align:center}h3{margin:4px 0 14px}nav{overflow:auto;flex-wrap:nowrap;margin:14px 0}nav button{padding:5px;border:2px solid transparent;flex:none;font-size:12px}nav img{display:block;width:52px;height:60px;object-fit:contain}nav .current{border-color:teal}footer{justify-content:center;font-size:14px;gap:6px;margin-top:12px}footer>*{padding:9px} [hidden]{display:none!important} #msg{text-align:center;color:#00665d} @media(max-width:720px){article{display:block}aside{margin-top:14px}body{padding:10px}main{padding:10px}header{margin:8px 4px 16px}#stage{min-height:270px}aside{padding:12px}}
 
@@ -29,20 +29,46 @@ body.cropping #view{max-height:62vh}body.cropping #stage{padding:10px}body.cropp
 #last{max-width:70px;height:60px;object-fit:contain;border-radius:6px;display:block;margin:auto}
 #last[hidden]{display:none}#batch{text-align:center;font-size:13px;color:#c3ede3}
 #scene.flash{animation:flash .22s ease-out}@keyframes flash{from{opacity:.35}to{opacity:1}}
+body{max-width:1180px}#hub{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#hub>*{background:white;border:1px solid #d5e6e3;font-weight:600;color:#00665d}#hub>*:first-child{background:#007c70;color:white}#notice{display:block;margin:10px 0 16px;line-height:1.55}
+.bar{display:flex;align-items:center;gap:6px;overflow:auto;padding:6px 0}.bar>*{flex:none;padding:9px;font-size:14px}.bar input[type=color]{padding:2px;height:36px;width:40px}details label{display:block;padding:7px;margin:4px 0}#options>*,#options details>*{width:100%;margin-bottom:8px}#dims input{width:40%}#objects{display:flex;gap:6px;flex-wrap:wrap;max-height:150px;overflow:auto}#objects button{padding:6px;font-size:13px}.off{opacity:.55;text-decoration:line-through}#desk{background:#f6faf9;color:#163438;border:none;padding:10px;width:100vw;max-width:none;height:100dvh;max-height:none}#desk[open]{display:flex;flex-direction:column}#desk .bar{flex-shrink:0}#scroll{flex:1;min-height:0;overflow:auto;background:#cfd9dd;padding:6px}#sheet{display:block;margin:auto;max-height:none;max-width:none}body:has(#desk[open]){overflow:hidden}#strip{touch-action:pan-x}#strip button{user-select:none}#strip img{-webkit-user-drag:none}#msg{overflow-wrap:anywhere}#notice{overflow-wrap:anywhere}#stage{grid-template-columns:minmax(0,1fr)}#paper{display:none}
+@media(min-width:1000px){body:not(.cropping) article{grid-template-columns:92px minmax(0,1fr) 276px}#rail{background:white;border-radius:16px;padding:8px}#rail nav{display:flex;flex-direction:column;max-height:80vh;overflow:auto;margin:0}#rail{position:sticky;top:10px}#rail:empty{display:none}}
+@media(max-width:720px){#hub{grid-template-columns:1fr 1fr}#hub>*{font-size:14px}#add section>*{font-size:13px;padding:10px 4px}#desk{padding:5px}#desk .bar>*{font-size:13px;padding:8px}#desk #commitEdit{position:sticky;right:0}#desk #hintEdit{font-size:11px}}
+#rail{min-width:0}#rail button{touch-action:pan-y}#notice{min-height:22px}#desk #pens button{min-height:40px}#scroll{overscroll-behavior:contain}.bar button{white-space:nowrap}body.cropping #rail{display:none}#strip button{touch-action:none}#strip{padding-bottom:10px}#studio{min-width:0}#objects{padding:5px 0}
+#rail #strip{touch-action:pan-y}#rail button{touch-action:none}#strip{min-height:0}#strip button{cursor:grab}#order{gap:4px}#order button{padding:10px 4px}#desk[open]{overscroll-behavior:contain}
 </style>
-<canvas id="lens" width="120" height="120" hidden></canvas><header><b>▣ 雪人扫描</b><small>SnowmanLab　·　本地处理</small></header>
-<dialog id="finder"><header><button id="closeCam">关闭</button>连续扫描<button id="flip">切换镜头</button></header><div id="scene"><video autoplay muted playsinline id="feed"></video><svg id="guide" preserveAspectRatio="xMidYMid meet"></svg></div><div id="tip" role="status"></div><div id="shutter"><div id="batch"><img hidden id="last" alt="最近一页"><span id="total" aria-live="polite"></span></div><button id="snap" aria-label="拍摄" disabled></button><button id="done">完成</button></div></dialog><article><main><div id="stage"><div id="empty">
+<canvas id="lens" width="120" height="120" hidden></canvas><header><b>▣ 雪人文档中心</b><small>SnowmanLab　·　本地处理</small></header><div id="hub"><button id="startScan">▣　文档扫描</button><label>＋　导入 PDF<input id="pdf" type="file" accept=".pdf" multiple hidden></label><label>▤　还原答题卡<input type="file" multiple id="restore" accept=".pdf" hidden></label><button id="tools">页面与导出</button></div>
+<small id="notice" role="status">可连续添加多份 PDF。还原答题卡会提取大幅 JPEG 底图，忽略独立批改内容。</small>
+
+<dialog id="finder"><header><button id="closeCam">关闭</button>连续扫描<button id="flip">切换镜头</button></header><div id="scene"><video autoplay muted playsinline id="feed"></video><svg id="guide" preserveAspectRatio="xMidYMid meet"></svg></div><div class="bar"><button id="torch">补光</button><button id="stable">自动拍摄 · 关</button></div><div id="tip"  role="status"></div><div id="shutter"><div id="batch"><img hidden id="last" alt="最近一页"><span id="total" aria-live="polite"></span></div><button id="snap" aria-label="拍摄" disabled></button><button id="done">完成</button></div></dialog><article><div id="rail"></div><main><div id="stage"><div id="empty">
 <svg width="142" height="130" viewBox="0 0 142 130"><rect x="35" y="16" width="79" height="103" rx="8" fill="#badfd8" transform="rotate(9 70 65)"/><rect x="29" y="10" width="80" height="105" rx="8" fill="white" stroke="#bfd3d4"/><path stroke="#87aaa9" stroke-width="5" d="M43 32h33M43 46h52M43 60h52M43 74h41M43 88h50"/><path stroke="#008679" stroke-width="3" fill="none" d="M12 32V7h22M106 7h22v25M12 96v25h22M106 121h22V96M4 66h133"/></svg>
 <h3>把纸张变成 PDF</h3><small>连续拍摄多页，点「完成」后自动裁边并校正</small></div><canvas hidden id="view"></canvas></div>
 <small id="status"></small><footer hidden id="edit"><button id="crop">四角校正</button><button id="again">重新识别</button><button id="all">全图</button><button id="rotate">↻ 旋转</button><button id="reset">还原</button></footer>
+<div id="studio" hidden>
+<div class="bar"><button id="editor">编辑本页</button><button id="batchFilter">滤镜应用到全部</button><button id="trim">裁白边</button><button id="split">左右分割</button><button id="undo">撤销</button><button id="redo">重做</button></div>
+<details id="obj"><summary>PDF 对象与批注</summary><div class="bar"><button id="ann">切换批注</button><button id="show">全部显示</button><select id="kind"><option>文字</option><option>图形</option><option>图片</option></select><button id="hideKind">隐藏此类</button></div>
+<small>在下方点选对象可隐藏或恢复。编辑器中也可点选。修改后该页将以图片导出。</small><div id="objects"></div></details>
+<details><summary>试卷还原 · 去色与去手写</summary>
+<div class="bar"><select id="hue"><option>红色</option><option>蓝色</option><option>绿色</option><option>黄色荧光</option><option>自定义</option></select><input id="pick" type="color" value="#ff0000" title="自定义颜色"><label>容差 <input id="tol" type="range" min="5" max="190" value="65"></label><button id="removeColor">去除颜色</button></div>
+<small>AI 去手写首次需下载约 190 MB（含 Hugging Face 模型），建议电脑使用。图片在本机处理，可能误擦公式，可撤销。</small><small>如下载失败，可导入 <a href="https://huggingface.co/guoguo27/handwriting-segmenter" target="_blank" rel="noopener">finetuned_e.onnx</a></small><input type="file" id="localModel" accept=".onnx" style="max-width:100%"><button id="ai">AI 去手写（实验）</button></details>
+</div>
 <div id="panel" hidden><div id="mode" aria-label="滤镜"></div>
 <details><summary>手动调整</summary><label class="tune">亮度<input type="range" min="-60" max="60" id="t0"><output id="n0"></output></label><label class="tune">对比度<input type="range" min="-60" max="60" id="t1"><output id="n1"></output></label><label class="tune">锐度<input type="range" min="0" max="100" id="t2"><output id="n2"></output></label><section><small id="hint"></small><button id="zero">重置参数</button></section></details></div>
 <div id="add"><section><button class="go" id="launch">连续扫描</button><label>系统相机<input hidden type=file accept="image/*" capture="environment" id="cam"></label><label>导入图片<input hidden type=file multiple accept="image/*" id="files"></label></section><label style="display:block;background:none;font-size:14px"><input type="checkbox" checked id="auto"> 导入时自动裁边并校正</label></div>
 <div id="msg" role=status></div></main>
 <aside><h3 id="count">文档 · 0 页</h3><nav id="strip"></nav><section id="order" hidden><button id="prev">前移</button><button id="next">后移</button><button id="del">删除</button></section>
-<input id="namebox" aria-label="文件名" placeholder="文档名称"><select id="paper"><option>A4 · 自动横竖</option><option>按图片比例</option></select><button class="go" id="save" disabled>导出 PDF</button><small>无水印 · 关闭网页前请先导出</small></aside></article><small id="engine">正在加载 FairScan 模型 · 照片仅在本机处理</small>
+<input id="namebox" aria-label="文件名" placeholder="文档名称"><div id="options"><small>默认保留未编辑的 PDF 页。编辑、缩放纸张或压缩会转为图片。图片留空页码时导出当前页。</small><input id="range" placeholder="页码，留空全部，如 1,3-5" aria-label="页码范围">
+<select id="format"><option>PDF</option><option>PNG</option><option>JPEG</option><option>WebP</option><option>原始 JPEG 底图</option></select>
+<select id="layout"><option>原始尺寸 · 保持比例</option><option>A4</option><option>A3</option><option>A5</option><option>自定义毫米</option></select>
+<div id="dims" hidden><input id="mmW" type="number" value="210"> × <input id="mmH" type="number" value="297"></div>
+<select id="quality"><option>原始质量 · 优先保留原页</option><option>高清</option><option>均衡</option><option>小文件</option></select>
+<details><summary>更多设置</summary><label><input type="checkbox" checked id="autoSize"> 自动横竖</label><label><input type="checkbox" id="numbered"> 底部页码</label><label><input type="checkbox" id="printgray"> 灰度打印</label><label>图片水印<input id="imgWater" type="file" accept="image/*" style="max-width:100%"></label><input id="water" placeholder="可选文字水印"><button id="rotAll">全部旋转 90°</button><button id="delRange">删除指定页</button></details></div>
+<select id="paper"><option>A4 · 自动横竖</option><option>按图片比例</option></select><button class="go" id="save" disabled>导出 PDF</button><small>无水印 · 关闭网页前请先导出</small></aside></article><small id="engine">正在加载 FairScan 模型 · 照片仅在本机处理</small>
 <small class="credit">雪人扫描 · 2026-12-30 网页移植版 · 无担保<br>部分算法 © 2025–2026 <a href="https://github.com/pynicolas/FairScan">FairScan authors</a> · <a href="https://github.com/pynicolas/fairscan-segmentation-model/tree/v1.2.0">模型及训练源码 v1.2.0</a> · <a href="COPYING.txt">GPLv3</a> · <a href="https://github.com/wwz928/myWebsite/tree/main/tools/scan">本页源码</a> · <a href="engine/LICENSE.txt">TensorFlow.js 许可</a></small>
-<script>
+<dialog id="desk"><div class="bar"><button id="cancelEdit">取消</button><button id="backEdit">撤销</button><button id="againEdit">重做</button><button id="minus">−</button><span id="zoom">100%</span><button id="plus">＋</button><button id="commitEdit" class="go">保存本页</button></div>
+<div id="scroll"><canvas id="sheet"></canvas></div>
+<div class="bar" id="pens"></div>
+<div class="bar"><input id="ink" type="color" value="#d62936" title="颜色"><label>大小 <input id="size" type="range" min="1" max="120" value="24"></label><input id="words" placeholder="输入文字后点页面" size="15"><label>插图<input hidden id="stamp" type="file" accept="image/*"></label></div><small id="hintEdit">选择工具，在纸面拖动。移动查看时可用双指缩放。</small></dialog>
+<script src="doc/pdf-lib.min.js"></script><script>
 const $=id=>document.getElementById(id),v=$('view'),ctx=v.getContext('2d',{willReadFrequently:true}),pages=[]
 let idx=-1,points=null,drag=-1
 const page=()=>pages[idx],say=t=>$('msg').textContent=t
@@ -131,7 +157,7 @@ for(let i=0;i<3;i++)$('t'+i).oninput=e=>{
 }
 $('zero').onclick=()=>{page().tune=[0,0,0];controls(page());paint()}
 function refresh(){
- let p=page(),s=$('strip');s.replaceChildren();$('empty').hidden=!!p;v.hidden=$('edit').hidden=$('order').hidden=!p
+ let p=page(),s=$('strip');syncHub(p);s.replaceChildren();$('empty').hidden=!!p;v.hidden=$('edit').hidden=$('order').hidden=!p
  $('save').disabled=!p||!!points;$('count').textContent='文档 · '+pages.length+' 页'
  $('prev').disabled=idx<=0;$('next').disabled=idx===pages.length-1
  document.body.classList.toggle('cropping',!!points)
@@ -320,23 +346,6 @@ async function warp(source,points){
  im.data[P+3]=255}
  o.putImageData(im,0,0);return encode(out)
 }
-$('save').onclick=()=>busy(async()=>{
- let parts=[],offset=[0],len=0,old=idx
- function add(s){parts.push(s);len+=s.length}
- function obj(i,s){offset[i]=len;add(i+' 0 obj\n'+s+'\nendobj\n')}
- add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>3+i*3+' 0 R').join(' ')+'] >>')
- try{for(idx=0;idx<pages.length;idx++){
- say('正在生成第 '+(idx+1)+' 页');paint()
- let jpg=new Uint8Array(await (await new Promise(r=>v.toBlob(r,'image/jpeg',.92))).arrayBuffer()),w=v.width,h=v.height,W=w>h?842:595,H=w>h?595:842,k=Math.min(W/w,H/h),x=w*k,y=h*k,i=3+idx*3
- if($('paper').selectedIndex){W=x;H=y}
- let op='q '+x.toFixed(4)+' 0 0 '+y.toFixed(4)+' '+((W-x)/2).toFixed(4)+' '+((H-y)/2).toFixed(4)+' cm /I Do Q\n'
- obj(i,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W.toFixed(4)+' '+H.toFixed(4)+'] /Resources << /XObject << /I '+(i+2)+' 0 R >> >> /Contents '+(i+1)+' 0 R >>')
- obj(i+1,'<< /Length '+op.length+' >>\nstream\n'+op+'endstream')
- offset[i+2]=len;add((i+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n')
- }}finally{idx=old}
- let start=len;add('xref\n0 '+offset.length+'\n0000000000 65535 f \n');offset.slice(1).forEach(n=>add(String(n).padStart(10,'0')+' 00000 n \n'));add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF')
- let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));link.download=($('namebox').value.trim().replace(/\.pdf$/i,'')||'扫描件')+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);say('PDF 已生成，请检查下载或保存到文件')
-})
 /*
  * Copyright 2025-2026 The FairScan authors
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -515,7 +524,7 @@ function live(id){
  guide.setAttribute('viewBox','0 0 '+W+' '+H)
  guide.innerHTML=outline?'<polygon points="'+outline.map(p=>p.join(',')).join(' ')+'" fill="#11edbc33" stroke="#38ffd1" stroke-width="3" vector-effect="non-scaling-stroke"/>'+outline.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(W,H)*.009+'" fill="white" stroke="#0a9"/>').join(''):''
  $('tip').textContent=outline?($('auto').checked?'已框选纸张 · 保持稳定':'自动裁边已关闭 · 将保留全图'):'请将纸张四角放进画面'
- $('snap').disabled=capturing
+ $('snap').disabled=capturing;checkStable(q,W,H)
  loop=setTimeout(()=>live(id),110)
 }
 async function openCamera(){
@@ -579,4 +588,287 @@ $('snap').onclick=()=>{
  finally{setTimeout(()=>{capturing=false;$('scene').classList.remove('flash')},300)}
 }
 if(location.protocol!=='file:')loadEngine()
-</script></html>
+const notice=t=>$('notice').textContent=t,rail=matchMedia('(min-width:1000px)')
+let js,ortModel
+function railPos(){if(rail.matches)$('rail').append($('strip'));else $('count').after($('strip'))}
+rail.onchange=railPos;railPos()
+function syncHub(p){
+ $('studio').hidden=!p||!!points;$('hub').hidden=!!points;$('obj').hidden=!p?.native||p.img!==p.original
+ $('undo').disabled=!p?.past?.length;$('redo').disabled=!p?.future?.length
+ $('objects').replaceChildren()
+ if(!$('obj').hidden){
+  $('ann').textContent=p.hideAnn?'显示批注':'隐藏批注'
+  for(let o of p.objects.slice(0,600)){let b=document.createElement('button');b.textContent=o.name+' '+o.id;b.className=p.hidden.has(o.id)?'off':'';b.onclick=()=>toggle(p,o.id);$('objects').append(b)}
+ }
+}
+$('startScan').onclick=()=>openCamera()
+$('tools').onclick=()=>{$('options').scrollIntoView({block:'center'});$('range').focus()}
+$('layout').onchange=()=>$('dims').hidden=$('layout').selectedIndex!==4
+$('format').onchange=()=>$('save').textContent='导出 '+$('format').value
+function task(fn){return busy(async()=>{$('hub').inert=true;try{await fn()}catch(e){console.error(e);notice('操作未完成 · '+e.message);say(e.message)}finally{$('hub').inert=false}})}
+function record(p){let {past,future,...state}=p;return {...state,tune:p.tune.slice(),hidden:new Set(p.hidden)}}
+function checkpoint(p){(p.past??=[]).push(record(p));if(p.past.length>10)p.past.shift();p.future=[]}
+function travel(from,to){let p=page();if(!p[from]?.length)return;(p[to]??=[]).push(record(p));Object.assign(p,p[from].pop());refresh()}
+$('undo').onclick=()=>travel('past','future');$('redo').onclick=()=>travel('future','past')
+for(let id of ['rotate','reset','crop','zero'])$(id).addEventListener('click',()=>{if(page()&&(id==='crop'?points:!points))checkpoint(page())},true)
+$('mode').addEventListener('click',e=>{if(e.target.closest('button'))checkpoint(page())},true)
+for(let i=0;i<3;i++)$('t'+i).onpointerdown=()=>checkpoint(page())
+const readImage=async url=>{let a=new Image();a.src=url;await a.decode();return a}
+function dataURL(bytes,mime){return new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(new Blob([bytes],{type:mime}))})}
+function entry(img,status,props={}){return {img,source:img,original:img,status,mode:1,tune:[0,0,0],hidden:new Set(),hideAnn:false,...props}}
+function addPage(p){idx=pages.push(p)-1}
+function modified(p){return p.img!==p.original||p.mode!==1||p.tune.some(Boolean)||p.hidden?.size||p.hideAnn}
+async function bake(c){let img=await readImage(c.toDataURL());let p=page();checkpoint(p);Object.assign(p,{img,source:img,corners:null,mode:1,tune:[0,0,0],status:'已编辑 · 可撤销'})}
+async function render(p){
+ let pdf=p.pdfPage,viewport=pdf.getViewport({scale:p.scale}),c=canvas(Math.ceil(viewport.width),Math.ceil(viewport.height))
+ await pdf.render({canvasContext:c.getContext('2d'),viewport,recordOperations:true,annotationMode:p.hideAnn?0:1,operationsFilter:i=>!p.hidden.has(i)}).promise
+ if(!p.objects){
+  let b=pdf.recordedBBoxes,ops=await pdf.getOperatorList(),O=js.OPS;p.objects=[]
+  for(let i=0;b&&i<ops.fnArray.length;i++){
+   if(b.isEmpty(i))continue
+   let op=ops.fnArray[i],name=op===O.showText?'文字':[O.paintImageXObject,O.paintInlineImageXObject].includes(op)?'图片':op===O.constructPath?'图形':null
+   if(name)p.objects.push({id:i,name,l:b.minX(i),r:b.maxX(i),t:b.minY(i),b:b.maxY(i)})
+  }
+ }
+ return readImage(c.toDataURL())
+}
+function toggle(p,id){return task(async()=>{
+ let next=record(p)
+ if(id==='show'){next.hidden.clear();next.hideAnn=false}
+ else if(id==='ann')next.hideAnn=!p.hideAnn
+ else if(typeof id==='string')p.objects.filter(o=>o.name===id).forEach(o=>next.hidden.add(o.id))
+ else if(next.hidden.has(id))next.hidden.delete(id);else next.hidden.add(id)
+ let a=await render(next);checkpoint(p);Object.assign(p,next,{img:a,original:a,source:a,corners:null,status:'已更新对象 · 修改页按图片导出'})
+})}
+$('ann').onclick=()=>toggle(page(),'ann');$('show').onclick=()=>toggle(page(),'show');$('hideKind').onclick=()=>toggle(page(),$('kind').value)
+async function extract(doc){
+ let {PDFName:N,PDFRawStream:R}=PDFLib,seen=new Set(),n=0
+ function walk(resources){
+  let dict=resources?.lookup(N.of('XObject'));if(!dict)return
+  for(let [key,ref] of dict.entries()){
+   let stream=doc.context.lookup(ref);if(!(stream instanceof R)||seen.has(stream))continue
+   seen.add(stream);let val=k=>String(stream.dict.lookup(N.of(k)))
+   if(val('Subtype')==='/Form'){walk(stream.dict.lookup(N.of('Resources')));continue}
+   let w=+val('Width'),h=+val('Height')
+   if(val('Subtype')==='/Image'&&/DCTDecode/.test(val('Filter'))&&Math.min(w,h)>=350&&w*h>400000&&['/DeviceGray','/DeviceRGB'].includes(val('ColorSpace')))items.push({raw:stream.contents,gray:val('ColorSpace')==='/DeviceGray'})
+  }
+ }
+ let items=[]
+ for(let p of doc.getPages())walk(p.node.Resources())
+ for(let item of items){let img=await readImage(await dataURL(item.raw,'image/jpeg'));addPage(entry(img,'原始扫描底图 · '+img.width+' × '+img.height,item));n++}
+ return n
+}
+for(let id of ['pdf','restore'])$(id).onchange=e=>task(async()=>{
+ let files=[...e.target.files],before=pages.length,bad=[];e.target.value=''
+ for(let file of files)try{
+  notice('正在解析 '+file.name)
+  let buffer=await file.arrayBuffer(),doc=await PDFLib.PDFDocument.load(buffer,{updateMetadata:false})
+  if(id==='restore'){if(!await extract(doc))bad.push(file.name+' 未找到独立大幅 JPEG，请改用导入 PDF');continue}
+  js??=await import('./doc/pdf.min.mjs');js.GlobalWorkerOptions.workerSrc=new URL('doc/pdf.worker.min.mjs',location.href).href
+  let src=await js.getDocument({data:buffer.slice(0),isEvalSupported:false,useSystemFonts:true}).promise
+  for(let i=0;i<src.numPages;i++){
+   notice('读取第 '+(i+1)+' / '+src.numPages+' 页')
+   let pdfPage=await src.getPage(i+1),vp=pdfPage.getViewport({scale:1}),p=entry(null,'PDF 第 '+(i+1)+' 页 · 原页保留',{native:doc,num:i,pdfPage,scale:Math.min(3,2400/Math.max(vp.width,vp.height))})
+   p.img=p.original=p.source=await render(p);addPage(p)
+  }
+ }catch(err){console.error(err.message,err.details);bad.push(file.name+' 读取失败，请确认文件完整、未加密并使用新版浏览器')}
+ if(!before&&files.length)$('namebox').value=files[0].name.replace(/\.pdf$/i,'')+(id==='restore'?'_复习版':'_副本')
+ notice('已追加 '+(pages.length-before)+' 页。'+(id==='restore'?'请核对底图顺序及内容。':'')+bad.join(' · '))
+})
+$('batchFilter').onclick=()=>{let {mode,tune}=page();for(let p of pages){checkpoint(p);p.mode=mode;p.tune=tune.slice()}refresh();notice('滤镜已应用至全部页面')}
+function area(c,x,y,w,h){let t=canvas(w,h);t.getContext('2d').drawImage(c,-x,-y);return t}
+$('split').onclick=()=>task(async()=>{let w=gutter();let r=await readImage(area(v,w,0,v.width-w,v.height).toDataURL());await bake(area(v,0,0,w,v.height));pages.splice(idx+1,0,entry(r,'右页'))})
+$('trim').onclick=()=>task(async()=>{let w=v.width,h=v.height,d=ctx.getImageData(0,0,w,h).data,l=w,t=h,r=0,b=0
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=(y*w+x)*4;if(d[k]+d[k+1]+d[k+2]<660){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}}
+ if(l>=r||t>=b)return;l=Math.max(l-12,0);t=Math.max(t-12,0);await bake(area(v,l,t,Math.min(w,r+13)-l,Math.min(h,b+13)-t))})
+$('rotAll').onclick=()=>task(async()=>{let old=idx;try{for(idx=0;idx<pages.length;idx++){paint();let c=canvas(v.height,v.width),g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(v,0,0);await bake(c)}}finally{idx=old}})
+function chosen(){
+ let s=$('range').value.trim().replace(/，/g,',');if(!s)return pages
+ let out=[]
+ for(let part of s.split(',')){let m=part.trim().match(/^(\d+)(?:-(\d+))?$/);if(!m||+m[1]<1||+(m[2]||m[1])>pages.length||+m[1]>+(m[2]||m[1]))throw Error('页码范围无效');for(let i=+m[1];i<=+(m[2]||m[1]);i++)out.push(pages[i-1])}
+ return out
+}
+$('delRange').onclick=()=>task(async()=>{if(!$('range').value.trim())throw Error('请先填写要删除的页码');let a=new Set(chosen());if(confirm('从当前副本删除 '+a.size+' 页？')){pages.splice(0,pages.length,...pages.filter(p=>!a.has(p)));idx=pages.length-1;$('range').value=''}})
+function download(data,name){let link=document.createElement('a');link.href=URL.createObjectURL(data);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
+$('save').onclick=()=>task(async()=>{
+ let old=idx,arr=chosen(),doc=await PDFLib.PDFDocument.create(),fmt=$('format').selectedIndex,q=$('quality').selectedIndex,layout=$('layout').selectedIndex,name=$('namebox').value.trim().replace(/\.pdf$/i,'')||'文档'
+ if(fmt&&!$('range').value.trim())arr=[page()]
+ try{for(let [n,p] of arr.entries()){
+  idx=pages.indexOf(p);let clean=!wm&&!modified(p)&&!q&&!$('water').value&&!$('numbered').checked&&!$('printgray').checked
+  notice('正在导出 '+(n+1)+' / '+arr.length)
+  if(fmt===4){if(!p.raw)throw Error('请先使用还原答题卡提取底图');download(new Blob([p.raw],{type:'image/jpeg'}),name+'-'+(idx+1)+'.jpg');continue}
+  if(!fmt&&clean&&p.native&&!layout){let [copy]=await doc.copyPages(p.native,[p.num]);doc.addPage(copy);continue}
+  paint();let w=v.width,h=v.height
+  if($('printgray').checked)ctx.putImageData(filter(ctx.getImageData(0,0,w,h),5,[0,0,0]),0,0)
+  ctx.save();ctx.textAlign='center'
+  if($('numbered').checked){ctx.font=Math.max(14,h/55)+'px sans-serif';ctx.fillText(String(n+1),w/2,h*.986)}
+  if(wm){ctx.save();ctx.globalAlpha=.25;let a=Math.min(w*.55/wm.width,h*.55/wm.height);ctx.drawImage(wm,(w-a*wm.width)/2,(h-a*wm.height)/2,wm.width*a,wm.height*a);ctx.restore()}
+  if($("water").value){ctx.translate(w/2,h/2);ctx.rotate(-.43);ctx.font=w/11+'px sans-serif';ctx.fillStyle='#34556550';ctx.fillText($('water').value,0,0,w*.9)}ctx.restore()
+  let quality=[.99,.95,.8,.55][q]
+  if(fmt){let ext=['','png','jpeg','webp'][fmt];download(await new Promise(r=>v.toBlob(r,'image/'+ext,quality)),name+'-'+(idx+1)+'.'+ext);continue}
+  let size=[[w*.48,h*.48],[595.28,841.89],[841.89,1190.55],[419.53,595.28],[+$('mmW').value*72/25.4,+$('mmH').value*72/25.4]][layout]
+  if(!layout&&p.native&&p.img===p.original){let vp=p.pdfPage.getViewport({scale:1});size=[vp.width,vp.height]}
+  if(size.some(x=>x<=0||x>14400))throw Error('请检查页面尺寸')
+  if(layout&&$('autoSize').checked&&(w>h)!==(size[0]>size[1]))size.reverse()
+  let image=clean&&p.raw?await doc.embedJpg(p.raw.slice()):!q?await doc.embedPng(v.toDataURL()):await doc.embedJpg(v.toDataURL('image/jpeg',quality))
+  let [W,H]=size,k=Math.min(W/w,H/h);doc.addPage(size).drawImage(image,{x:(W-w*k)/2,y:(H-h*k)/2,width:w*k,height:h*k})
+ }
+ if(!fmt)download(new Blob([await doc.save()],{type:'application/pdf'}),name+'.pdf')
+ notice('导出完成 · 原文件未变更')
+ }finally{idx=old}
+})
+const desk=$('desk'),sheet=$('sheet'),g=sheet.getContext('2d',{willReadFrequently:true})
+let pen='画笔',marks=[],futureMarks=[],active=null,stamp,zoom=1,selected=null
+function scaleSheet(z){zoom=Math.max(.4,Math.min(8,z));sheet.style.width=Math.floor(Math.min(($('scroll').clientWidth-14),($('scroll').clientHeight-14)*sheet.width/sheet.height)*zoom)+'px';$('zoom').textContent=Math.round(zoom*100)+'%'}
+function choosePen(n){pen=n;selected=null;sheet.style.touchAction=n==='移动'?'auto':'none';for(let b of $('pens').children)b.className=b.textContent===n?'go':'';if(desk.open)redraw()}
+for(let n of ['移动','选择','框擦','橡皮','修复','文字','画笔','荧光','直线','箭头','矩形','椭圆','取色','图片']){let b=document.createElement('button');b.textContent=n;b.onclick=()=>choosePen(n);$('pens').append(b)}
+$('editor').onclick=()=>{sheet.width=v.width;sheet.height=v.height;marks=[];futureMarks=[];active=null;desk.showModal();scaleSheet(1);choosePen('画笔')}
+$('cancelEdit').onclick=()=>desk.close()
+$('minus').onclick=()=>scaleSheet(zoom/1.3);$('plus').onclick=()=>scaleSheet(zoom*1.3)
+$('scroll').onwheel=e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();scaleSheet(zoom*(e.deltaY<0?1.12:.9))}}
+$('stamp').onchange=async e=>{let f=e.target.files[0];if(f){stamp=await readImage(await dataURL(await f.arrayBuffer(),f.type));choosePen('图片');e.target.value=''}}
+function redraw(){
+ g.drawImage(v,0,0)
+ for(let m of active?[...marks,active]:marks){
+  let {n,pts,color,s,txt,img}=m,[x,y]=pts[0],[u,t]=pts.at(-1),w=u-x,h=t-y
+  g.save();g.lineWidth=s;g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=color
+  if(n==='框擦'||n==='修复'){
+   g.fillStyle='white'
+   if(n==='修复'&&Math.abs(w)>1&&Math.abs(h)>1){
+    let l=Math.min(x,u),r=Math.max(x,u),b=Math.max(y,t),a=Math.min(y,t)
+    let bg=(X,Y)=>{let d=g.getImageData(Math.max(0,Math.min(sheet.width-1,X)),Math.max(0,Math.min(sheet.height-1,Y)),1,1).data;return 'rgb('+d[0]+','+d[1]+','+d[2]+')'}
+    let grad=g.createLinearGradient(l,a,l,b);grad.addColorStop(0,bg((l+r)/2,a-2));grad.addColorStop(1,bg((l+r)/2,b+2));g.fillStyle=grad
+   }
+   g.fillRect(x,y,w,h)
+  }else if(n==='文字'){g.font=s+'px sans-serif';g.fillText(txt,x,y)}
+  else if(n==='图片'&&img){let width=Math.abs(w)>5?Math.abs(w):(img.fixed?img.width*img.fixed:sheet.width/4);g.drawImage(img,Math.min(x,u),Math.min(y,t),width,Math.abs(h)>5?Math.abs(h):width*img.height/img.width)}
+  else{
+   g.beginPath();g.moveTo(x,y)
+   if(n==='矩形')g.rect(x,y,w,h)
+   else if(n==='椭圆'){g.beginPath();g.ellipse(x+w/2,y+h/2,Math.abs(w/2),Math.abs(h/2),0,0,7)}
+   else if(n==='直线'||n==='箭头'){g.lineTo(u,t);if(n==='箭头')for(let d of [-.5,.5]){let a=Math.atan2(h,w)+d;g.moveTo(u,t);g.lineTo(u-s*4*Math.cos(a),t-s*4*Math.sin(a))}}
+   else{if(n==='橡皮')g.strokeStyle='white';if(n==='荧光'){g.globalAlpha=.35;g.strokeStyle='#ffda00';g.globalCompositeOperation='multiply'}g.lineTo(x+.1,y);for(let p of pts)g.lineTo(...p)}
+   g.stroke()
+  }
+  g.restore()
+ }
+ if(selected){g.save();g.strokeStyle='#00a888';g.lineWidth=4;g.strokeRect(selected.l*v.width,selected.t*v.height,(selected.r-selected.l)*v.width,(selected.b-selected.t)*v.height);g.restore()}
+}
+function coord(e){let r=sheet.getBoundingClientRect();return [(e.clientX-r.left)*sheet.width/r.width,(e.clientY-r.top)*sheet.height/r.height]}
+sheet.onpointerdown=e=>{
+ if(!e.isPrimary||pen==='移动')return
+ let [x,y]=coord(e),p=page()
+ if(pen==='取色'){let d=g.getImageData(x,y,1,1).data;$('ink').value=$('pick').value='#'+Array.from(d.slice(0,3),n=>n.toString(16).padStart(2,'0')).join('');$('hue').selectedIndex=4;return}
+ if(pen==='选择'){
+  let a=x/v.width,b=y/v.height
+  selected=p.img===p.original&&p.objects?.filter(o=>!p.hidden.has(o.id)&&a>=o.l&&a<=o.r&&b>=o.t&&b<=o.b).sort((a,b)=>(a.r-a.l)*(a.b-a.t)-(b.r-b.l)*(b.b-b.t))[0]
+  $('hintEdit').textContent=selected?selected.name+' '+selected.id+' · 按删除键或点「隐藏所选」':'未找到可选对象。扫描图片可用框擦。'
+  redraw();return
+ }
+ if(pen==='文字'&&!$('words').value){$('words').focus();return}
+ if(pen==='图片'&&!stamp){$('stamp').click();return}
+ sheet.setPointerCapture(e.pointerId);active={n:pen,pts:[[x,y]],s:+$('size').value,color:$('ink').value,txt:$('words').value,img:stamp};redraw()
+}
+sheet.onpointermove=e=>{if(active&&e.isPrimary){active.pts.push(coord(e));redraw()}}
+sheet.onpointerup=e=>{if(active&&e.isPrimary){marks.push(active);active=null;futureMarks=[];redraw()}}
+sheet.onpointercancel=()=>{active=null;redraw()}
+$('backEdit').onclick=()=>{if(marks.length)futureMarks.push(marks.pop());redraw()}
+$('againEdit').onclick=()=>{if(futureMarks.length)marks.push(futureMarks.pop());redraw()}
+$('commitEdit').onclick=()=>{selected=null;redraw();desk.close();if(marks.length)task(()=>bake(sheet))}
+let hideButton=document.createElement('button');hideButton.textContent='隐藏所选';$('pens').prepend(hideButton)
+hideButton.onclick=()=>{if(!selected)return;if(marks.length){$('hintEdit').textContent='请先撤销画笔修改，再隐藏对象';return}desk.close();toggle(page(),selected.id)}
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||dialog.open)return
+ if(desk.open&&e.key==='Delete')hideButton.click()
+ if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();let back=e.key.toLowerCase()==='z'&&!e.shiftKey;$(desk.open?(back?'backEdit':'againEdit'):(back?'undo':'redo')).click()}})
+$('removeColor').onclick=()=>task(async()=>{
+ let m=$('hue').selectedIndex,tar=$('pick').value.slice(1).match(/../g).map(x=>parseInt(x,16)),tol=+$('tol').value,im=ctx.getImageData(0,0,v.width,v.height),d=im.data
+ for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2],x=[r-Math.max(g,b),b-Math.max(r,g),g-Math.max(r,b),Math.min(r,g)-b][m]
+ if(m===4?Math.hypot(r-tar[0],g-tar[1],b-tar[2])<tol:x>Math.max(6,70-tol*.6))d[i]=d[i+1]=d[i+2]=255}
+ ctx.putImageData(im,0,0);await bake(v)})
+$('ai').onclick=()=>task(async()=>{
+ notice('正在准备本地去手写模型…');say('正在下载或加载模型，请稍候')
+ if(!ortModel){
+  let base=new URL('./ort/',location.href).href
+  let ort=await import(base+'ort.wasm.min.mjs');ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=base
+  let local=$('localModel').files[0]
+  let res=local?{ok:true,arrayBuffer:()=>local.arrayBuffer()}:await fetch('https://huggingface.co/guoguo27/handwriting-segmenter/resolve/main/finetuned_e.onnx',{credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!res.ok)throw Error('模型下载失败，可使用去色或框擦')
+  let buf=await res.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('')
+  if(hash!=='e396488615dff875476934b2d43c94ecc1d1545ad608e67be79bf8ef9d0b0087')throw Error('模型校验失败')
+  ortModel={ort,session:await ort.InferenceSession.create(buf,{executionProviders:['wasm']})}
+ }
+ let {ort,session}=ortModel,k=Math.min(1,1024/Math.max(v.width,v.height)),w=Math.max(64,Math.round(v.width*k/32)*32),h=Math.max(64,Math.round(v.height*k/32)*32),c=canvas(w,h),x=c.getContext('2d'),n=w*h
+ x.drawImage(v,0,0,w,h);let d=x.getImageData(0,0,w,h).data,a=new Float32Array(3*n)
+ for(let i=0;i<n;i++)for(let j=0;j<3;j++)a[i+j*n]=d[4*i+j]/255-.5
+ say('正在识别手写笔迹…')
+ let out=await session.run({input:new ort.Tensor('float32',a,[1,3,h,w])}),l=out.logits.data,mask=x.createImageData(w,h)
+ for(let i=0;i<n;i++){let p=l[i+2*n];if(1/(1+Math.exp(l[i]-p)+Math.exp(l[i+n]-p)+Math.exp(l[i+3*n]-p))>.62)mask.data.fill(255,4*i,4*i+4)}
+ x.putImageData(mask,0,0);ctx.drawImage(c,0,0,v.width,v.height);await bake(v);notice('已处理 · 请核对公式和图形，误擦可撤销');say('')
+})
+let dragPage
+$('strip').addEventListener('pointerdown',e=>{let b=e.target.closest('button');if(!b)return;dragPage=[b,e.clientX,e.clientY];b.setPointerCapture(e.pointerId)})
+$('strip').addEventListener('pointerup',e=>{if(!dragPage)return;let [b,x,y]=dragPage;dragPage=null;let t=document.elementFromPoint(e.clientX,e.clientY)?.closest('#strip button'),list=[...$('strip').children];if(t&&t!==b&&Math.hypot(x-e.clientX,y-e.clientY)>10){let i=list.indexOf(b),j=list.indexOf(t);pages.splice(j,0,pages.splice(i,1)[0]);idx=j;refresh()}})
+let autoShot=false,anchor,steady=0,locked=false
+$('stable').onclick=()=>{autoShot=!autoShot;locked=false;steady=0;$('stable').textContent='自动拍摄 · '+(autoShot?'开':'关')}
+function checkStable(q,w,h){
+ if(!autoShot||!q){steady=0;locked=false;return}
+ if(!steady||q.some((p,i)=>dist(p,anchor[i])>Math.max(w,h)*.022)){anchor=q;steady=performance.now();return}
+ if(!locked&&performance.now()-steady>1400&&!capturing){$('snap').click();locked=true}
+ if(locked)$('tip').textContent='已拍摄，请移开纸张再放入下一页'
+}
+$('torch').onclick=async()=>{let t=stream?.getVideoTracks()[0];try{if(!t?.getCapabilities().torch)throw 0;await t.applyConstraints({advanced:[{torch:!t.getSettings().torch}]})}catch{$('torch').textContent='不支持补光'}}
+$('scene').onclick=async e=>{let t=stream?.getVideoTracks()[0],r=video.getBoundingClientRect();try{if(!t?.getCapabilities().focusMode?.includes('single-shot'))throw 0;await t.applyConstraints({advanced:[{focusMode:'single-shot',pointsOfInterest:[{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}]}]})}catch{$('tip').textContent='当前设备由相机控制对焦'}}
+function buttonAt(id,text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;$(id).after(b);return b}
+buttonAt('trim','曲面微调',()=>task(async()=>{
+ let value=prompt('输入弯曲幅度（−100 到 100）。文字中间向下弯用正数，向上弯用负数。','15')
+ if(!value||!Number.isFinite(+value)||!+value)return
+ let c=canvas(v.width,v.height),x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height)
+ for(let i=0;i<c.width;i++){let t=i/c.width;x.drawImage(v,i,0,1,c.height,i,-4*t*(1-t)*Math.max(-100,Math.min(100,+value))*c.height/1000,1,c.height)}
+ await bake(c)
+}))
+function reposition(copy){
+ if(!selected||marks.length){$('hintEdit').textContent='请在空白编辑状态下，先选择一个对象';return}
+ let p=page(),o=selected,start=area(v,Math.floor(o.l*v.width),Math.floor(o.t*v.height),Math.max(1,Math.ceil((o.r-o.l)*v.width)),Math.max(1,Math.ceil((o.b-o.t)*v.height)))
+ let factor=Number(prompt('缩放比例（10 到 400%），确认后点击放置位置。按所选区域的可见像素复制。','100'))
+ if(!(factor>=10&&factor<=400))return
+ stamp=start;choosePen('图片');stamp.fixed=factor/100
+ if(!copy){desk.inert=true;toggle(p,o.id).finally(()=>{desk.inert=false;redraw()})}
+ $('hintEdit').textContent='点击放置，或拖动指定尺寸。保存后按图像导出。'
+}
+for(let [n,fn] of [['复制选区',()=>reposition(true)],['移动选区',()=>reposition(false)],['替换文字',async()=>{
+ if(!selected||selected.name!=='文字'||marks.length)return
+ let txt=prompt('输入新文字，使用系统字体。此页将按图片保存。');if(!txt)return
+ let o=selected;desk.inert=true;await toggle(page(),o.id);desk.inert=false;selected=null
+ marks.push({n:'文字',txt,s:Math.max(8,Math.round((o.b-o.t)*v.height*.8)),color:$('ink').value,pts:[[o.l*v.width,o.b*v.height]]});redraw()
+}]]){
+ let b=document.createElement('button');b.textContent=n;b.onclick=fn;$('pens').append(b)
+}
+$('strip').oncontextmenu=e=>e.preventDefault()
+$('strip').ondragstart=e=>e.preventDefault()
+$('strip').onpointercancel=()=>{dragPage=null}
+$('strip').addEventListener('pointerdown',e=>{let b=e.target.closest('button');if(b&&e.pointerType==='touch')setTimeout(()=>{if(dragPage?.[0]===b){b.style.opacity='.6';$('strip').style.touchAction='none'}},350)})
+for(let ev of ['pointerup','pointercancel'])$('strip').addEventListener(ev,()=>{$('strip').style.touchAction='';for(let b of $('strip').children)b.style.opacity=''})
+$('del').addEventListener('click',e=>{if(!confirm('从当前副本删除这一页？'))e.stopImmediatePropagation()},true)
+$('range').addEventListener('change',()=>notice('指定页码可拆分或提取 PDF。图片格式留空时只导出当前页。'))
+$('quality').onchange=()=>notice('选择压缩档位后将页面转为 JPEG 图片。原始质量可保留未编辑 PDF 页和原始 JPEG 底图。')
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./offline.js').catch(()=>{})
+let wm=null
+$('imgWater').onchange=async e=>{let f=e.target.files[0];wm=f?await readImage(await dataURL(await f.arrayBuffer(),f.type)):null}
+buttonAt('trim','识别横竖',()=>{
+ let n=320,c=canvas(n,n),g=c.getContext('2d');g.drawImage(v,0,0,n,n);let d=g.getImageData(0,0,n,n).data,row=new Float32Array(n),col=new Float32Array(n)
+ for(let y=16;y<n-16;y++)for(let x=16;x<n-16;x++){let k=(y*n+x)*4;if(d[k]+d[k+1]+d[k+2]<490){row[y]++;col[x]++}}
+ let variance=a=>a.reduce((s,v,i)=>s+(v-(a[i-1]??v))**2,0)
+ if(variance(col)>variance(row)*1.5)$('rotate').click();else say('未发现明显侧转，若方向不对可手动旋转')
+})
+function gutter(){
+ let n=320,c=canvas(n,n),g=c.getContext('2d');g.drawImage(v,0,0,n,n)
+ let d=g.getImageData(0,0,n,n).data,best=Infinity,w=160
+ for(let x=136;x<185;x++){
+  let score=Math.abs(x-160)*10
+  for(let y=12;y<308;y++)for(let j=-2;j<=2;j++)if(d[(y*n+x+j)*4+1]<185)score++
+  if(score<best){best=score;w=x}
+ }
+ return Math.round(v.width*w/n)
+}
+
+</script>
