@@ -1,0 +1,14 @@
+SnowmanLab Scan web port, modified 2026-12-30. GPLv3, see COPYING.txt.
+Source files: index.html (unminified app and vision code), engine/worker.js.
+Serve the directory over HTTPS or localhost. No build step is needed.
+Adapted from FairScan, copyright 2025-2026 The FairScan authors:
+https://github.com/pynicolas/FairScan/tree/c7f80aa32d4d3c9a1b2f8f73a44202b652af3d8b
+Kotlin ImageSegmentation, ContourOrientation, QuadScore and DocumentDetection
+ported to JavaScript with web camera, JS contour tracing, WebAssembly inference
+and a conventional fallback. No guarantee of identical results.
+Unmodified segmentation model v1.2.0, GPLv3:
+https://github.com/pynicolas/fairscan-segmentation-model/tree/v1.2.0
+https://github.com/pynicolas/fairscan-segmentation-model/releases/tag/v1.2.0
+TensorFlow runtime, Apache 2.0, see engine/LICENSE.txt:
+https://www.npmjs.com/package/@tensorflow/tfjs/v/4.22.0
+https://www.npmjs.com/package/@tensorflow/tfjs-tflite/v/0.0.1-alpha.10

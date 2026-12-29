@@ -14,18 +14,27 @@ details{border-bottom:1px solid #e1eaeb;padding:8px 0}summary{cursor:pointer;col
 #lens{position:fixed;top:10px;border-radius:50%;border:3px solid white;z-index:5;pointer-events:none}
 #auto{accent-color:#007c70}#status{display:block;text-align:center;margin:10px 0;color:#007569}
 body.cropping #view{max-height:62vh}body.cropping #stage{padding:10px}body.cropping aside,body.cropping #add{display:none}body.cropping article{display:block}
+
+#finder{color:white;background:#0b171c;padding:12px;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:auto}
+#finder[open]{display:flex;flex-direction:column;align-items:center;gap:12px}
+#finder::backdrop{background:#0b171c}body:has(#finder[open]){overflow:hidden}
+#finder header{width:min(100%,760px);margin:0}#finder button{color:white;background:#ffffff20}
+#scene{position:relative;width:100%;flex:1;min-height:0}#feed,#guide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#finder #snap{border-radius:50%;background:white;outline:3px solid #45e2be;outline-offset:4px;width:62px;height:62px;margin:6px 0 max(14px,env(safe-area-inset-bottom))}
+#tip{font-size:14px}#engine,.credit{display:block;text-align:center;font-size:12px;line-height:2}.credit a{color:#00695d}
 </style>
 <canvas id="lens" width="120" height="120" hidden></canvas><header><b>▣ 雪人扫描</b><small>SnowmanLab　·　本地处理</small></header>
-<article><main><div id="stage"><div id="empty">
+<dialog id="finder"><header><button id="closeCam">关闭</button>实时取景<button id="flip">切换镜头</button></header><div id="scene"><video autoplay muted playsinline id="feed"></video><svg id="guide" preserveAspectRatio="xMidYMid meet"></svg></div><div id="tip" role="status"></div><button id="snap" aria-label="拍摄" disabled></button></dialog><article><main><div id="stage"><div id="empty">
 <svg width="142" height="130" viewBox="0 0 142 130"><rect x="35" y="16" width="79" height="103" rx="8" fill="#badfd8" transform="rotate(9 70 65)"/><rect x="29" y="10" width="80" height="105" rx="8" fill="white" stroke="#bfd3d4"/><path stroke="#87aaa9" stroke-width="5" d="M43 32h33M43 46h52M43 60h52M43 74h41M43 88h50"/><path stroke="#008679" stroke-width="3" fill="none" d="M12 32V7h22M106 7h22v25M12 96v25h22M106 121h22V96M4 66h133"/></svg>
 <h3>把纸张变成 PDF</h3><small>拍摄试卷、笔记，自动识别纸张边缘并校正</small></div><canvas hidden id="view"></canvas></div>
 <small id="status"></small><footer hidden id="edit"><button id="crop">四角校正</button><button id="again">重新识别</button><button id="all">全图</button><button id="rotate">↻ 旋转</button><button id="reset">还原</button></footer>
 <div id="panel" hidden><div id="mode" aria-label="滤镜"></div>
 <details><summary>手动调整</summary><label class="tune">亮度<input type="range" min="-60" max="60" id="t0"><output id="n0"></output></label><label class="tune">对比度<input type="range" min="-60" max="60" id="t1"><output id="n1"></output></label><label class="tune">锐度<input type="range" min="0" max="100" id="t2"><output id="n2"></output></label><section><small id="hint"></small><button id="zero">重置参数</button></section></details></div>
-<div id="add"><section><label class="go">拍照扫描<input hidden type=file accept="image/*" capture="environment" id="cam"></label><label>＋ 导入图片<input hidden type=file multiple accept="image/*" id="files"></label></section><label style="display:block;background:none;font-size:14px"><input type="checkbox" checked id="auto"> 导入时自动裁边并校正</label></div>
+<div id="add"><section><button class="go" id="launch">实时扫描</button><label>系统相机<input hidden type=file accept="image/*" capture="environment" id="cam"></label><label>导入图片<input hidden type=file multiple accept="image/*" id="files"></label></section><label style="display:block;background:none;font-size:14px"><input type="checkbox" checked id="auto"> 导入时自动裁边并校正</label></div>
 <div id="msg" role=status></div></main>
 <aside><h3 id="count">文档 · 0 页</h3><nav id="strip"></nav><section id="order" hidden><button id="prev">前移</button><button id="next">后移</button><button id="del">删除</button></section>
-<input id="namebox" aria-label="文件名" placeholder="文档名称"><select id="paper"><option>A4 · 自动横竖</option><option>按图片比例</option></select><button class="go" id="save" disabled>导出 PDF</button><small>无水印 · 关闭网页前请先导出</small></aside></article>
+<input id="namebox" aria-label="文件名" placeholder="文档名称"><select id="paper"><option>A4 · 自动横竖</option><option>按图片比例</option></select><button class="go" id="save" disabled>导出 PDF</button><small>无水印 · 关闭网页前请先导出</small></aside></article><small id="engine">正在加载 FairScan 模型 · 照片仅在本机处理</small>
+<small class="credit">雪人扫描 · 2026-12-30 网页移植版 · 无担保<br>部分算法 © 2025–2026 <a href="https://github.com/pynicolas/FairScan">FairScan authors</a> · <a href="https://github.com/pynicolas/fairscan-segmentation-model/tree/v1.2.0">模型及训练源码 v1.2.0</a> · <a href="COPYING.txt">GPLv3</a> · <a href="https://github.com/wwz928/myWebsite/tree/main/tools/scan">本页源码</a> · <a href="engine/LICENSE.txt">TensorFlow.js 许可</a></small>
 <script>
 const $=id=>document.getElementById(id),v=$('view'),ctx=v.getContext('2d',{willReadFrequently:true}),pages=[]
 let idx=-1,points=null,drag=-1
@@ -136,7 +145,7 @@ async function busy(fn){document.querySelector('article').inert=true;try{await f
 $('files').onchange=$('cam').onchange=e=>busy(async()=>{
  let list=[...e.target.files],bad=0;e.target.value=''
  for(let f of list){say('正在导入 '+f.name);let url=URL.createObjectURL(f)
- try{let a=new Image();a.src=url;await a.decode();let k=Math.min(1,2400/Math.max(a.width,a.height)),c=canvas(Math.max(1,a.width*k),Math.max(1,a.height*k)),x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.drawImage(a,0,0,c.width,c.height);let img=await encode(c);let on=$('auto').checked,q=on?detect(img):null
+ try{let a=new Image();a.src=url;await a.decode();let k=Math.min(1,2400/Math.max(a.width,a.height)),c=canvas(Math.max(1,a.width*k),Math.max(1,a.height*k)),x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.drawImage(a,0,0,c.width,c.height);let img=await encode(c);let on=$('auto').checked,q=on?await scan(img):null
  let result=q?await warp(img,q):img
  idx=pages.push({img:result,source:img,original:img,corners:q,status:q?'已自动校正 · 可点「四角校正」微调':on?'边界不清，已保留全图 · 可手动校正':'已保留全图',mode:0,tune:[0,0,0]})-1}catch{bad++}finally{URL.revokeObjectURL(url)}}
  say(bad?bad+' 张无法读取，请转为 JPG 后重试':'')
@@ -261,12 +270,12 @@ function detect(img){
  return best&&best.map(([x,y])=>[(x+.5)*img.width/w,(y+.5)*img.height/h])
 }
 function full(a){return [[0,0],[a.width,0],[a.width,a.height],[0,a.height]]}
-function findEdges(){
- let a=page().source,q=detect(a)
+async function findEdges(){
+ let a=page().source,q=await scan(a)
  points=q||full(a)
  say(q?'已识别纸张，可拖动角点或边中点微调':'未找到清晰边界，请手动拖动四角')
 }
-$('again').onclick=()=>{findEdges();paint()}
+$('again').onclick=()=>busy(findEdges)
 $('all').onclick=()=>{points=full(page().source);paint();say('已选择整张照片')}
 function handles(){return points.concat(points.map(([x,y],i)=>{let [a,b]=points[(i+1)%4];return [(x+a)/2,(y+b)/2]}))}
 let origin,start
@@ -288,7 +297,7 @@ v.onpointermove=e=>{
 v.onpointerup=v.onpointercancel=v.onlostpointercapture=()=>{drag=-1;$('lens').hidden=true}
 $('crop').onclick=()=>busy(async()=>{
  let p=page()
- if(!points){if(p.corners){points=p.corners.map(a=>a.slice());say('')}else findEdges();return}
+ if(!points){if(p.corners){points=p.corners.map(a=>a.slice());say('')}else await findEdges();return}
  for(let i=0;i<4;i++){let [x,y]=points[i],[a,b]=points[(i+1)%4],[c,d]=points[(i+2)%4];if((a-x)*(d-y)-(b-y)*(c-x)<100||dist([x,y],[a,b])<10)return say('请按顺时针排列四角，避免交叉')}
  p.img=await warp(p.source,points);p.corners=points;p.status='已确认裁剪范围';points=null;say('')
 })
@@ -321,4 +330,203 @@ $('save').onclick=()=>busy(async()=>{
  let start=len;add('xref\n0 '+offset.length+'\n0000000000 65535 f \n');offset.slice(1).forEach(n=>add(String(n).padStart(10,'0')+' 00000 n \n'));add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF')
  let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));link.download=($('namebox').value.trim().replace(/\.pdf$/i,'')||'扫描件')+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);say('PDF 已生成，请检查下载或保存到文件')
 })
+/*
+ * Copyright 2025-2026 The FairScan authors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * SnowmanLab JS adaptation, 2026-12-30. See COPYING.txt.
+ * https://github.com/pynicolas/FairScan — ImageSegmentation, DocumentDetection,
+ * ContourOrientation and QuadScore. Web port uses a JS border tracer,
+ * confidence checks and a geometric fallback in place of Android/OpenCV.
+ */
+let engine=null,loading,requestId=0,pending=new Map()
+function loadEngine(){
+ if(loading)return loading
+ loading=new Promise(resolve=>{
+  function fail(){
+   engine?.terminate();engine=null
+   for(let done of pending.values())done(null)
+   pending.clear();$('engine').textContent='模型不可用 · 使用本地边缘检测';resolve(null)
+  }
+  try{
+   let worker=new Worker('engine/worker.js')
+   worker.onerror=fail
+   worker.onmessage=({data})=>{
+    if(data.failed)return fail()
+    if(data.ready){engine=worker;$('engine').textContent='FairScan 模型已就绪 · 本机识别';resolve(worker);return}
+    pending.get(data.id)?.(data.prob);pending.delete(data.id)
+   }
+  }catch{fail()}
+ })
+ return loading
+}
+function predict(a,fast){
+ return new Promise(resolve=>{
+  let id=++requestId,t=setTimeout(()=>{pending.delete(id);resolve(null)},fast?12000:14000)
+  pending.set(id,p=>{clearTimeout(t);resolve(p)})
+  engine.postMessage({id,a},[a.buffer])
+ })
+}
+function orientation(P){
+ const n=P.length,{atan2,sin,cos,abs,PI}=Math,rad=PI/180
+ if(n<20)return null
+ const diff=(a,b)=>abs(atan2(sin(a-b),cos(a-b))),mean=(a,b)=>atan2(sin(a)+sin(b),cos(a)+cos(b))
+ let arc=0,raw=P.map(([x,y],i)=>{let [a,b]=P.at(i-1),[c,d]=P[(i+1)%n];arc+=Math.hypot(x-a,y-b);return atan2(d-b,c-a)})
+ let ang=raw.map((_,i)=>{let x=0,y=0;for(let j=-5;j<=5;j++){let v=raw[(i+j+n)%n];x+=cos(v);y+=sin(v)}return atan2(y,x)})
+ let first=0,max=-1
+ ang.forEach((v,i)=>{let d=diff(v,ang.at(i-1));if(d>max){first=i;max=d}})
+ let start=0,angle=ang[first],length=0,segs=[],at=i=>P[(first+i)%n]
+ for(let j=1;j<=n;j++){
+  length+=dist(at(j-1),at(j));let a=ang[(first+j)%n]
+  if(j<n&&diff(a,angle)<5*rad){angle=mean(angle,a);continue}
+  if(length>=arc*.03)segs.push({start,end:j,angle,length})
+  angle=a;start=j;length=0
+ }
+ if(segs.length>4){
+  let merged=[]
+  for(let s of segs){let prev=merged.at(-1)
+   if(prev&&diff(s.angle,prev.angle)<7*rad){prev.angle=mean(s.angle,prev.angle);prev.end=s.end;prev.length+=s.length}
+   else merged.push(s)}
+  segs=merged
+ }
+ let sides=[]
+ for(let s of segs.sort((a,b)=>b.length-a.length)){
+  if(sides.every(t=>diff(t.angle,s.angle)>=25*rad))sides.push(s)
+  if(sides.length===4)break
+ }
+ if(sides.length!==4)return null
+ let lines=sides.sort((a,b)=>a.start-b.start).map(({start,end})=>{
+  let x=0,y=0,xx=0,yy=0,xy=0,m=end-start
+  for(let j=start;j<end;j++){let [a,b]=at(j);x+=a;y+=b;xx+=a*a;xy+=a*b;yy+=b*b}
+  let t=.5*atan2(2*(xy-x*y/m),xx-yy-(x*x-y*y)/m)
+  return [x/m,y/m,cos(t),sin(t)]
+ })
+ return lines.map(([x,y,a,b],i)=>{let [u,v,c,e]=lines.at(i-1),t=((u-x)*e-(v-y)*c)/(a*e-b*c);return [x+t*a,y+t*b]})
+}
+function trace(mask,w){
+ let seen=new Uint8Array(mask.length),q=new Int32Array(mask.length),size=0,seed=-1
+ const dirs=[1,1+w,w,w-1,-1,-1-w,-w,1-w]
+ for(let i=0;i<mask.length;i++)if(mask[i]&&!seen[i]){
+  q[0]=i;seen[i]=1;let n=1
+  for(let j=0;j<n;j++)for(let d of dirs){let k=q[j]+d;if(mask[k]&&!seen[k]){seen[k]=1;q[n++]=k}}
+  if(n>size){size=n;seed=i}
+ }
+ if(size<mask.length*.02)return []
+ let p=seed,back=4,pts=[]
+ do{
+  pts.push([p%w,Math.floor(p/w)])
+  let j=0;while(j<8&&!mask[p+dirs[(back+j)%8]])j++
+  if(j===8)return []
+  let direction=(back+j)%8;p+=dirs[direction];back=(direction+(direction%2?5:6))%8
+ }while(p!==seed&&pts.length<6000)
+ return pts
+}
+async function segment(source,fast){
+ let W=source.videoWidth||source.width,H=source.videoHeight||source.height,w=256,c=canvas(w,w),g=c.getContext('2d')
+ g.drawImage(source,0,0,w,w)
+ let pixels=g.getImageData(0,0,w,w).data,a=new Float32Array(w*w*3)
+ for(let i=0,k=0;i<pixels.length;i+=4){a[k++]=(pixels[i]-123.675)/58.395;a[k++]=(pixels[i+1]-116.28)/57.12;a[k++]=(pixels[i+2]-103.53)/57.375}
+ let prob=await predict(a,fast);if(!prob)return null
+ let binary=new Uint8Array(w*w),blur=new Uint8Array(w*w)
+ for(let i=0;i<prob.length;i++)binary[i]=prob[i]>=.5
+ for(let i=w+1;i<w*w-w-1;i++)blur[i]=4*binary[i]+2*(binary[i-1]+binary[i+1]+binary[i-w]+binary[i+w])+binary[i-w-1]+binary[i-w+1]+binary[i+w-1]+binary[i+w+1]
+ let best=null,score=0,backup=null
+ function consider(q,factor){
+  if(!q||q.length!==4||!q.every(([x,y])=>x>=-4&&x<=259&&y>=-4&&y<=259))return
+  q=q.map(([x,y])=>[clamp(x),clamp(y)])
+  if(cross(...q.slice(0,3))<0)q.reverse()
+  if(q.some((p,i)=>cross(q.at(i-1),p,q[(i+1)%4])<400))return
+  let sum=0,count=0
+  for(let y=0;y<w;y++){
+   let l=w,r=-1
+   for(let i=0;i<4;i++){let [a,b]=q[i],[c,d]=q[(i+1)%4];if((y>=b)!==(y>=d)){let x=a+(y-b)*(c-a)/(d-b);l=Math.min(l,x);r=Math.max(r,x)}}
+   for(let x=Math.ceil(l);x<=r;x++){count++;sum+=prob[y*w+x]}
+  }
+  let area=count/(w*w),quality=sum/count*(.7+.3*area)*factor
+  if(area<.02||area>.985||sum/count<.68||!(quality>score))return
+  score=quality
+  let j=q.reduce((m,p,i)=>p[0]+p[1]<q[m][0]+q[m][1]?i:m,0)
+  best=q.slice(j).concat(q.slice(0,j)).map(([x,y])=>[(x+.5)*W/w,(y+.5)*H/w])
+ }
+ const mask=new Uint8Array(w*w)
+ for(let t of fast?[.9]:[.5,.7,.75,.8,.85,.9,.95]){
+  for(let i=0;i<mask.length;i++)mask[i]=i%w>0&&i%w<255&&blur[i]>16*t
+  let P=trace(mask,w);if(P.length<20)continue
+  if(!backup)backup=P
+  let lines=orientation(P.map(([x,y])=>[x*W/w,y*H/w]))
+  if(lines)consider(lines.map(([x,y])=>[x*w/W,y*w/H]),1)
+ }
+ if(!best&&backup)consider(quad(backup),.96)
+ return best
+}
+async function infer(a,fast=false){
+ try{return engine?await segment(a,fast):null}catch(e){console.warn(e);return null}
+}
+async function scan(a){
+ await Promise.race([loadEngine(),new Promise(r=>setTimeout(r,6500))])
+ return (await infer(a))||detect(a)
+}
+const video=$('feed'),dialog=$('finder'),guide=$('guide')
+let session=0,stream,outline,lastSeen=0,loop,front=false
+function stopCamera(){
+ session++;clearTimeout(loop)
+ stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;outline=null;lastSeen=0
+ guide.replaceChildren();$('snap').disabled=true
+ if(dialog.open)dialog.close()
+}
+let latest=null,checking=false,fastEnough=true
+function live(id){
+ if(session!==id||!stream)return
+ let W=video.videoWidth,H=video.videoHeight
+ if(!W||video.readyState<2){loop=setTimeout(()=>live(id),100);return}
+ let now=performance.now()
+ if(engine&&fastEnough&&!checking&&!pending.size){
+  checking=true
+  infer(video,true).then(p=>{
+   checking=false;if(performance.now()-now>550)fastEnough=false
+   if(session===id&&p&&performance.now()-now<550)latest={p,time:now,id}
+  })
+ }
+ let q=latest?.id===id&&now-latest.time<550?latest.p:null
+ if(!q){
+  let k=Math.min(1,310/Math.max(W,H)),c=canvas(Math.round(W*k),Math.round(H*k))
+  c.getContext('2d').drawImage(video,0,0,c.width,c.height)
+  q=detect(c)?.map(([x,y])=>[x*W/c.width,y*H/c.height])
+ }
+ if(q){
+  if(outline&&q.every((p,i)=>dist(p,outline[i])<.03*Math.max(W,H)))q=q.map((p,i)=>p.map((x,j)=>.55*x+.45*outline[i][j]))
+  outline=q;lastSeen=performance.now()
+ }else if(performance.now()-lastSeen>350)outline=null
+ guide.setAttribute('viewBox','0 0 '+W+' '+H)
+ guide.innerHTML=outline?'<polygon points="'+outline.map(p=>p.join(',')).join(' ')+'" fill="#11edbc33" stroke="#38ffd1" stroke-width="3" vector-effect="non-scaling-stroke"/>'+outline.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(W,H)*.009+'" fill="white" stroke="#0a9"/>').join(''):''
+ $('tip').textContent=outline?($('auto').checked?'已框选纸张 · 保持稳定':'自动裁边已关闭 · 将保留全图'):'请将纸张四角放进画面'
+ $('snap').disabled=false
+ loop=setTimeout(()=>live(id),110)
+}
+async function openCamera(){
+ stopCamera()
+ if(!navigator.mediaDevices?.getUserMedia){$('cam').click();return}
+ let id=session;dialog.showModal();$('tip').textContent='正在打开相机…';loadEngine()
+ try{
+  let src=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false})
+  if(id!==session){src.getTracks().forEach(t=>t.stop());return}
+  stream=src;video.srcObject=src;await video.play();live(id)
+ }catch(e){if(id===session){stopCamera();say('无法启动实时取景，请允许相机权限或使用系统相机。')}}
+}
+$('launch').onclick=openCamera
+$('flip').onclick=()=>{front=!front;openCamera()}
+$('closeCam').onclick=stopCamera
+dialog.oncancel=e=>{e.preventDefault();stopCamera()}
+window.addEventListener('pagehide',stopCamera)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)stopCamera()})
+$('snap').onclick=()=>busy(async()=>{
+ let W=video.videoWidth,H=video.videoHeight,k=Math.min(1,2400/Math.max(W,H)),c=canvas(Math.round(W*k),Math.round(H*k)),on=$('auto').checked
+ let preview=outline?.map(([x,y])=>[x*c.width/W,y*c.height/H])
+ c.getContext('2d').drawImage(video,0,0,c.width,c.height);stopCamera();say('正在校正纸张…')
+ let img=await encode(c),q=on?await scan(img):null
+ if(on&&preview&&!q)q=preview
+ let result=q?await warp(img,q):img
+ idx=pages.push({img:result,source:img,original:img,corners:q,status:q?'已按取景范围校正 · 可微调':'已保留全图 · 可手动校正',mode:0,tune:[0,0,0]})-1
+ say('');window.scrollTo(0,0)
+})
+if(location.protocol!=='file:')loadEngine()
 </script></html>
