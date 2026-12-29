@@ -11,15 +11,18 @@ details{border-bottom:1px solid #e1eaeb;padding:8px 0}summary{cursor:pointer;col
 .tune input{flex:1;padding:0;accent-color:#007c70;height:25px}.tune output{width:34px;text-align:right;font-variant-numeric:tabular-nums}
 #zero{flex:0 0 auto;font-size:13px}#msg{margin-top:8px}article{align-items:start}
 @media(max-width:720px){#view{max-height:40vh}#stage{min-height:180px}#mode button{width:82px}footer{margin-top:8px}}
+#lens{position:fixed;top:10px;border-radius:50%;border:3px solid white;z-index:5;pointer-events:none}
+#auto{accent-color:#007c70}#status{display:block;text-align:center;margin:10px 0;color:#007569}
+body.cropping #view{max-height:62vh}body.cropping #stage{padding:10px}body.cropping aside,body.cropping #add{display:none}body.cropping article{display:block}
 </style>
-<header><b>▣ 雪人扫描</b><small>SnowmanLab　·　本地处理</small></header>
+<canvas id="lens" width="120" height="120" hidden></canvas><header><b>▣ 雪人扫描</b><small>SnowmanLab　·　本地处理</small></header>
 <article><main><div id="stage"><div id="empty">
 <svg width="142" height="130" viewBox="0 0 142 130"><rect x="35" y="16" width="79" height="103" rx="8" fill="#badfd8" transform="rotate(9 70 65)"/><rect x="29" y="10" width="80" height="105" rx="8" fill="white" stroke="#bfd3d4"/><path stroke="#87aaa9" stroke-width="5" d="M43 32h33M43 46h52M43 60h52M43 74h41M43 88h50"/><path stroke="#008679" stroke-width="3" fill="none" d="M12 32V7h22M106 7h22v25M12 96v25h22M106 121h22V96M4 66h133"/></svg>
-<h3>把纸张变成 PDF</h3><small>拍摄试卷、笔记，或一次选取多张照片</small></div><canvas hidden id="view"></canvas></div>
-<footer hidden id="edit"><button id="crop">四角校正</button><button id="rotate">↻ 旋转</button><button id="reset">还原</button></footer>
+<h3>把纸张变成 PDF</h3><small>拍摄试卷、笔记，自动识别四角并校正</small></div><canvas hidden id="view"></canvas></div>
+<small id="status"></small><footer hidden id="edit"><button id="crop">四角校正</button><button id="again">重新识别</button><button id="all">全图</button><button id="rotate">↻ 旋转</button><button id="reset">还原</button></footer>
 <div id="panel" hidden><div id="mode" aria-label="滤镜"></div>
 <details><summary>手动调整</summary><label class="tune">亮度<input type="range" min="-60" max="60" id="t0"><output id="n0"></output></label><label class="tune">对比度<input type="range" min="-60" max="60" id="t1"><output id="n1"></output></label><label class="tune">锐度<input type="range" min="0" max="100" id="t2"><output id="n2"></output></label><section><small id="hint"></small><button id="zero">重置参数</button></section></details></div>
-<section><label class="go">拍照扫描<input hidden type=file accept="image/*" capture="environment" id="cam"></label><label>＋ 导入图片<input hidden type=file multiple accept="image/*" id="files"></label></section>
+<div id="add"><section><label class="go">拍照扫描<input hidden type=file accept="image/*" capture="environment" id="cam"></label><label>＋ 导入图片<input hidden type=file multiple accept="image/*" id="files"></label></section><label style="display:block;background:none;font-size:14px"><input type="checkbox" checked id="auto"> 导入时自动裁边并校正</label></div>
 <div id="msg" role=status></div></main>
 <aside><h3 id="count">文档 · 0 页</h3><nav id="strip"></nav><section id="order" hidden><button id="prev">前移</button><button id="next">后移</button><button id="del">删除</button></section>
 <input id="namebox" aria-label="文件名" placeholder="文档名称"><select id="paper"><option>A4 · 自动横竖</option><option>按图片比例</option></select><button class="go" id="save" disabled>导出 PDF</button><small>无水印 · 关闭网页前请先导出</small></aside></article>
@@ -30,12 +33,12 @@ const page=()=>pages[idx],say=t=>$('msg').textContent=t
 $('namebox').value='扫描件-'+new Date().toLocaleDateString('sv-SE')
 function paint(){
  let p=page();if(!p)return
- let a=p.img,w=v.width=a.width,h=v.height=a.height
+ let a=points?p.source:p.img,w=v.width=a.width,h=v.height=a.height
  ctx.drawImage(a,0,0)
  if(points){
  let r=11*w/v.getBoundingClientRect().width
  ctx.beginPath();points.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();ctx.strokeStyle='#00b79c';ctx.lineWidth=r/4;ctx.stroke();ctx.rect(0,0,w,h);ctx.fillStyle='#13262f88';ctx.fill('evenodd')
- for(let [x,y] of points){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle='white';ctx.fill();ctx.stroke()}return}
+ for(let [i,[x,y]] of handles().entries()){ctx.beginPath();ctx.arc(x,y,i<4?r:r*.65,0,7);ctx.fillStyle='white';ctx.fill();ctx.stroke()}return}
  ctx.putImageData(filter(ctx.getImageData(0,0,w,h),p.mode,p.tune),0,0)
 }
 const modes=['自动优化','原图','增亮','增强并锐化','黑白','灰度','去阴影','省墨','纸张背景净白']
@@ -115,6 +118,10 @@ function refresh(){
  let p=page(),s=$('strip');s.replaceChildren();$('empty').hidden=!!p;v.hidden=$('edit').hidden=$('order').hidden=!p
  $('save').disabled=!p||!!points;$('count').textContent='文档 · '+pages.length+' 页'
  $('prev').disabled=idx<=0;$('next').disabled=idx===pages.length-1
+ document.body.classList.toggle('cropping',!!points)
+ $('again').hidden=$('all').hidden=!points;$('rotate').hidden=!!points
+ $('crop').className=points?'go':''
+ $('status').textContent=!p?'':points?'拖动四角或边中点调整范围':p.status
  $('crop').textContent=points?'确认校正':'四角校正'
  for(let id of ['rotate','mode','order','strip','files','cam'])$(id).inert=!!points
  $('files').disabled=$('cam').disabled=!!points
@@ -129,30 +136,122 @@ async function busy(fn){document.querySelector('article').inert=true;try{await f
 $('files').onchange=$('cam').onchange=e=>busy(async()=>{
  let list=[...e.target.files],bad=0;e.target.value=''
  for(let f of list){say('正在导入 '+f.name);let url=URL.createObjectURL(f)
- try{let a=new Image();a.src=url;await a.decode();let k=Math.min(1,2400/Math.max(a.width,a.height)),c=canvas(Math.max(1,a.width*k),Math.max(1,a.height*k)),x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.drawImage(a,0,0,c.width,c.height);let img=await encode(c);idx=pages.push({img,original:img,mode:0,tune:[0,0,0]})-1}catch{bad++}finally{URL.revokeObjectURL(url)}}
+ try{let a=new Image();a.src=url;await a.decode();let k=Math.min(1,2400/Math.max(a.width,a.height)),c=canvas(Math.max(1,a.width*k),Math.max(1,a.height*k)),x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.drawImage(a,0,0,c.width,c.height);let img=await encode(c);let on=$('auto').checked,q=on?detect(img):null
+ let result=q?await warp(img,q):img
+ idx=pages.push({img:result,source:img,original:img,corners:q,status:q?'已自动校正 · 可点「四角校正」微调':on?'边界不清，已保留全图 · 可手动校正':'已保留全图',mode:0,tune:[0,0,0]})-1}catch{bad++}finally{URL.revokeObjectURL(url)}}
  say(bad?bad+' 张无法读取，请转为 JPG 后重试':'')
 })
 
-$('rotate').onclick=()=>busy(async()=>{let a=page().img,c=canvas(a.height,a.width),x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(a,0,0);page().img=await encode(c)})
-$('reset').onclick=()=>{if(!points){page().img=page().original;page().mode=1;page().tune=[0,0,0]}points=null;say('');refresh()}
+$('rotate').onclick=()=>busy(async()=>{let p=page(),a=p.source,c=canvas(a.height,a.width),x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(a,0,0);let source=await encode(c),q=p.corners?.map(([u,v])=>[a.height-v,u]);if(q)q.unshift(q.pop())
+ let img=q?await warp(source,q):source;Object.assign(p,{source,img,corners:q})})
+$('reset').onclick=()=>{if(!points){Object.assign(page(),{img:page().original,source:page().original,corners:null,status:'已还原整页'});page().mode=1;page().tune=[0,0,0]}points=null;say('');refresh()}
 for(let [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{let p=pages.splice(idx,1)[0];pages.splice(idx+=d,0,p);refresh()}
 $('del').onclick=()=>{pages.splice(idx,1);idx=Math.min(idx,pages.length-1);refresh()}
 function pos(e){let r=v.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*v.width,Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*v.height]}
 const dist=([x,y],[a,b])=>Math.hypot(x-a,y-b)
-v.onpointerdown=e=>{if(!points)return;v.setPointerCapture(e.pointerId);let ds=points.map(p=>dist(p,pos(e)));drag=ds.indexOf(Math.min(...ds));v.onpointermove(e)}
-v.onpointermove=e=>{if(points&&drag>=0){points[drag]=pos(e);paint()}}
-v.onlostpointercapture=()=>drag=-1
+const cross=([x,y],[a,b],[c,d])=>(a-x)*(d-y)-(b-y)*(c-x)
+function quad(pts){
+ pts.sort(([a,b],[c,d])=>a-c||b-d)
+ function side(seq){let s=[];for(let p of seq){while(s.length>1&&cross(s.at(-2),s.at(-1),p)<=0)s.pop();s.push(p)}s.pop();return s}
+ let h=side(pts).concat(side(pts.reverse()))
+ while(h.length>4){
+  let j=0,min=Infinity
+  h.forEach((p,i)=>{let a=cross(h.at(i-1),p,h[(i+1)%h.length]);if(a<min){j=i;min=a}})
+  h.splice(j,1)
+ }
+ if(h.length!==4)return null
+ let j=h.map(([x,y])=>x+y);j=j.indexOf(Math.min(...j))
+ return h.slice(j).concat(h.slice(0,j))
+}
+function detect(img){
+ const scale=Math.min(1,420/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale),N=w*h
+ if(Math.min(w,h)<50)return null
+ let c=canvas(w,h),x=c.getContext('2d');x.drawImage(img,0,0,w,h)
+ let d=x.getImageData(0,0,w,h).data,L=new Uint8Array(N),Q=new Int32Array(N),seen=new Uint8Array(N)
+ for(let i=0;i<N;i++)L[i]=(d[i*4]+2*d[i*4+1]+d[i*4+2])/4
+ let best=null,score=0
+ function check(p,n){
+  if(!p)return
+  let area=(cross(p[0],p[1],p[2])+cross(p[0],p[2],p[3]))/2
+  if(area<N*.14||n<area*.46||n>area*1.1)return
+  let strength=0
+  for(let i=0;i<4;i++){
+   let a=p[i],b=p[(i+1)%4],len=dist(a,b),dx=(b[0]-a[0])/len,dy=(b[1]-a[1])/len
+   if(len<.18*Math.min(w,h)||cross(p.at(i-1),a,b)<.48*len*dist(p.at(i-1),a))return
+   let hits=0,contrast=0
+   for(let j=2;j<39;j++){
+    let u=a[0]+dx*len*j/40,v=a[1]+dy*len*j/40
+    function sample(r){let X=Math.round(u-dy*r),Y=Math.round(v+dx*r);return X<0||Y<0||X>=w||Y>=h?NaN:L[Y*w+X]}
+    let diff=Math.max(sample(2),sample(4))-sample(-3)
+    if(diff>9){hits++;contrast+=Math.min(1,diff/60)}
+   }
+   if(hits<19)return
+   strength+=(hits+contrast)/74
+  }
+  let quality=area*(strength/4)**1.3
+  if(quality>score){best=p;score=quality}
+ }
+ // Connected bright regions at multiple exposures. Keep only the extremes of each row.
+ for(let threshold of [80,110,140,165,185,200,215,225,235,245,251]){
+  seen.fill(0)
+  for(let i=0;i<N;i++){
+   if(seen[i]||L[i]<threshold)continue
+   let n=1;seen[i]=1;Q[0]=i
+   function visit(k){if(!seen[k]&&L[k]>=threshold){Q[n++]=k;seen[k]=1}}
+   for(let j=0;j<n;j++){let k=Q[j];if(k%w)visit(k-1);if(k%w<w-1)visit(k+1);if(k>=w)visit(k-w);if(k<N-w)visit(k+w)}
+   if(n<N*.09)continue
+   let lo=new Int32Array(h).fill(w),hi=new Int32Array(h).fill(-1),pts=[]
+   for(let j=0;j<n;j++){let k=Q[j],y=k/w|0,x=k%w;lo[y]=Math.min(lo[y],x);hi[y]=Math.max(hi[y],x)}
+   for(let y=0;y<h;y++)if(hi[y]>=0)pts.push([lo[y],y],[hi[y],y])
+   check(quad(pts),n)
+  }
+ }
+ return best&&best.map(([x,y])=>[(x+.5)*img.width/w,(y+.5)*img.height/h])
+}
+function full(a){return [[0,0],[a.width,0],[a.width,a.height],[0,a.height]]}
+function findEdges(){
+ let a=page().source,q=detect(a)
+ points=q||full(a)
+ say(q?'已识别纸张，可拖动角点或边中点微调':'未找到清晰边界，请手动拖动四角')
+}
+$('again').onclick=()=>{findEdges();paint()}
+$('all').onclick=()=>{points=full(page().source);paint();say('已选择整张照片')}
+function handles(){return points.concat(points.map(([x,y],i)=>{let [a,b]=points[(i+1)%4];return [(x+a)/2,(y+b)/2]}))}
+let origin,start
+v.onpointerdown=e=>{
+ if(!points||drag>=0)return
+ let ds=handles().map(p=>dist(p,pos(e)))
+ drag=ds.indexOf(Math.min(...ds));start=pos(e);origin=points.map(p=>p.slice());v.setPointerCapture(e.pointerId)
+}
+v.onpointermove=e=>{
+ if(!points||drag<0||!v.hasPointerCapture(e.pointerId))return
+ let [x,y]=pos(e),ids=drag<4?[drag]:[drag-4,(drag-3)%4]
+ for(let i of ids)points[i]=[Math.min(v.width,Math.max(0,origin[i][0]+x-start[0])),Math.min(v.height,Math.max(0,origin[i][1]+y-start[1]))]
+ paint()
+ let lens=$('lens'),g=lens.getContext('2d'),[u,t]=handles()[drag],zoom=3*v.clientWidth/v.width
+ lens.hidden=false;lens.style.left=e.clientX<innerWidth/2?'auto':'10px';lens.style.right=e.clientX<innerWidth/2?'10px':'auto'
+ g.fillStyle='#192e35';g.fillRect(0,0,120,120);g.drawImage(page().source,60-u*zoom,60-t*zoom,v.width*zoom,v.height*zoom)
+ g.fillStyle='#00bc97';g.fillRect(59,38,2,44);g.fillRect(38,59,44,2)
+}
+v.onpointerup=v.onpointercancel=v.onlostpointercapture=()=>{drag=-1;$('lens').hidden=true}
 $('crop').onclick=()=>busy(async()=>{
- if(!points){let w=v.width,h=v.height;points=[[.04*w,.04*h],[.96*w,.04*h],[.96*w,.96*h],[.04*w,.96*h]];say('拖动四角对齐纸张，点“还原”取消');return}
+ let p=page()
+ if(!points){if(p.corners){points=p.corners.map(a=>a.slice());say('')}else findEdges();return}
  for(let i=0;i<4;i++){let [x,y]=points[i],[a,b]=points[(i+1)%4],[c,d]=points[(i+2)%4];if((a-x)*(d-y)-(b-y)*(c-x)<100||dist([x,y],[a,b])<10)return say('请按顺时针排列四角，避免交叉')}
+ p.img=await warp(p.source,points);p.corners=points;p.status='已确认裁剪范围';points=null;say('')
+})
+async function warp(source,points){
  let [A,B,C,D]=points,w=Math.round(Math.max(dist(A,B),dist(C,D))),h=Math.round(Math.max(dist(A,D),dist(B,C))),out=canvas(w,h),o=out.getContext('2d'),im=o.createImageData(w,h)
- ctx.drawImage(page().img,0,0);let src=ctx.getImageData(0,0,v.width,v.height).data
+ let v=canvas(source.width,source.height),g0=v.getContext('2d');g0.drawImage(source,0,0);let src=g0.getImageData(0,0,v.width,v.height).data
  let [a,b]=A,[c,d]=B,[f,g]=C,[j,k]=D,X=a-c+f-j,Y=b-d+g-k,det=(c-f)*(k-g)-(j-f)*(d-g),m=(X*(k-g)-Y*(j-f))/det,n=((c-f)*Y-(d-g)*X)/det
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
- let u=(x+.5)/w,t=(y+.5)/h,z=1+m*u+n*t,s=Math.min(v.width-1,Math.floor((a+(c-a+m*c)*u+(j-a+n*j)*t)/z)),r=Math.min(v.height-1,Math.floor((b+(d-b+m*d)*u+(k-b+n*k)*t)/z))
- for(let l=0;l<4;l++)im.data[4*(y*w+x)+l]=src[4*(r*v.width+s)+l]}
- o.putImageData(im,0,0);page().img=await encode(out);points=null;say('')
-})
+ let u=(x+.5)/w,t=(y+.5)/h,z=1+m*u+n*t
+ let sx=Math.max(0,Math.min(v.width-1,(a+(c-a+m*c)*u+(j-a+n*j)*t)/z-.5)),sy=Math.max(0,Math.min(v.height-1,(b+(d-b+m*d)*u+(k-b+n*k)*t)/z-.5))
+ let X0=sx|0,Y0=sy|0,fx=sx-X0,fy=sy-Y0,I=4*(Y0*v.width+X0),R=X0<v.width-1?4:0,B0=Y0<v.height-1?4*v.width:0,P=4*(y*w+x)
+ for(let l=0;l<3;l++,I++)im.data[P+l]=(1-fy)*((1-fx)*src[I]+fx*src[I+R])+fy*((1-fx)*src[I+B0]+fx*src[I+B0+R])
+ im.data[P+3]=255}
+ o.putImageData(im,0,0);return encode(out)
+}
 $('save').onclick=()=>busy(async()=>{
  let parts=[],offset=[0],len=0,old=idx
  function add(s){parts.push(s);len+=s.length}
