@@ -22,15 +22,22 @@ body.cropping #view{max-height:62vh}body.cropping #stage{padding:10px}body.cropp
 #scene{position:relative;width:100%;flex:1;min-height:0}#feed,#guide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #finder #snap{border-radius:50%;background:white;outline:3px solid #45e2be;outline-offset:4px;width:62px;height:62px;margin:6px 0 max(14px,env(safe-area-inset-bottom))}
 #tip{font-size:14px}#engine,.credit{display:block;text-align:center;font-size:12px;line-height:2}.credit a{color:#00695d}
+
+#shutter{display:grid;grid-template-columns:1fr 84px 1fr;width:min(100%,480px);align-items:center;justify-items:center;padding-bottom:env(safe-area-inset-bottom)}
+#finder #snap{margin:8px 0 12px}
+#finder #done{background:#46e3bf;color:#10372e;font-weight:bold}
+#last{max-width:70px;height:60px;object-fit:contain;border-radius:6px;display:block;margin:auto}
+#last[hidden]{display:none}#batch{text-align:center;font-size:13px;color:#c3ede3}
+#scene.flash{animation:flash .22s ease-out}@keyframes flash{from{opacity:.35}to{opacity:1}}
 </style>
 <canvas id="lens" width="120" height="120" hidden></canvas><header><b>▣ 雪人扫描</b><small>SnowmanLab　·　本地处理</small></header>
-<dialog id="finder"><header><button id="closeCam">关闭</button>实时取景<button id="flip">切换镜头</button></header><div id="scene"><video autoplay muted playsinline id="feed"></video><svg id="guide" preserveAspectRatio="xMidYMid meet"></svg></div><div id="tip" role="status"></div><button id="snap" aria-label="拍摄" disabled></button></dialog><article><main><div id="stage"><div id="empty">
+<dialog id="finder"><header><button id="closeCam">关闭</button>连续扫描<button id="flip">切换镜头</button></header><div id="scene"><video autoplay muted playsinline id="feed"></video><svg id="guide" preserveAspectRatio="xMidYMid meet"></svg></div><div id="tip" role="status"></div><div id="shutter"><div id="batch"><img hidden id="last" alt="最近一页"><span id="total" aria-live="polite"></span></div><button id="snap" aria-label="拍摄" disabled></button><button id="done">完成</button></div></dialog><article><main><div id="stage"><div id="empty">
 <svg width="142" height="130" viewBox="0 0 142 130"><rect x="35" y="16" width="79" height="103" rx="8" fill="#badfd8" transform="rotate(9 70 65)"/><rect x="29" y="10" width="80" height="105" rx="8" fill="white" stroke="#bfd3d4"/><path stroke="#87aaa9" stroke-width="5" d="M43 32h33M43 46h52M43 60h52M43 74h41M43 88h50"/><path stroke="#008679" stroke-width="3" fill="none" d="M12 32V7h22M106 7h22v25M12 96v25h22M106 121h22V96M4 66h133"/></svg>
-<h3>把纸张变成 PDF</h3><small>拍摄试卷、笔记，自动识别纸张边缘并校正</small></div><canvas hidden id="view"></canvas></div>
+<h3>把纸张变成 PDF</h3><small>连续拍摄多页，点「完成」后自动裁边并校正</small></div><canvas hidden id="view"></canvas></div>
 <small id="status"></small><footer hidden id="edit"><button id="crop">四角校正</button><button id="again">重新识别</button><button id="all">全图</button><button id="rotate">↻ 旋转</button><button id="reset">还原</button></footer>
 <div id="panel" hidden><div id="mode" aria-label="滤镜"></div>
 <details><summary>手动调整</summary><label class="tune">亮度<input type="range" min="-60" max="60" id="t0"><output id="n0"></output></label><label class="tune">对比度<input type="range" min="-60" max="60" id="t1"><output id="n1"></output></label><label class="tune">锐度<input type="range" min="0" max="100" id="t2"><output id="n2"></output></label><section><small id="hint"></small><button id="zero">重置参数</button></section></details></div>
-<div id="add"><section><button class="go" id="launch">实时扫描</button><label>系统相机<input hidden type=file accept="image/*" capture="environment" id="cam"></label><label>导入图片<input hidden type=file multiple accept="image/*" id="files"></label></section><label style="display:block;background:none;font-size:14px"><input type="checkbox" checked id="auto"> 导入时自动裁边并校正</label></div>
+<div id="add"><section><button class="go" id="launch">连续扫描</button><label>系统相机<input hidden type=file accept="image/*" capture="environment" id="cam"></label><label>导入图片<input hidden type=file multiple accept="image/*" id="files"></label></section><label style="display:block;background:none;font-size:14px"><input type="checkbox" checked id="auto"> 导入时自动裁边并校正</label></div>
 <div id="msg" role=status></div></main>
 <aside><h3 id="count">文档 · 0 页</h3><nav id="strip"></nav><section id="order" hidden><button id="prev">前移</button><button id="next">后移</button><button id="del">删除</button></section>
 <input id="namebox" aria-label="文件名" placeholder="文档名称"><select id="paper"><option>A4 · 自动横竖</option><option>按图片比例</option></select><button class="go" id="save" disabled>导出 PDF</button><small>无水印 · 关闭网页前请先导出</small></aside></article><small id="engine">正在加载 FairScan 模型 · 照片仅在本机处理</small>
@@ -467,6 +474,15 @@ async function scan(a){
 }
 const video=$('feed'),dialog=$('finder'),guide=$('guide')
 let session=0,stream,outline,lastSeen=0,loop,front=false
+let queue=[],capturing=false,finishing=false
+function counter(){
+ let last=queue.at(-1)?.thumb||pages.at(-1)?.img.src
+ $('last').hidden=!last
+ if(last)$('last').src=last
+ $('total').textContent='共 '+(pages.length+queue.length)+' 页'
+ $('done').disabled=!queue.length
+ $('closeCam').textContent=queue.length?'返回编辑':'关闭'
+}
 function stopCamera(){
  session++;clearTimeout(loop)
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;outline=null;lastSeen=0
@@ -499,34 +515,68 @@ function live(id){
  guide.setAttribute('viewBox','0 0 '+W+' '+H)
  guide.innerHTML=outline?'<polygon points="'+outline.map(p=>p.join(',')).join(' ')+'" fill="#11edbc33" stroke="#38ffd1" stroke-width="3" vector-effect="non-scaling-stroke"/>'+outline.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(W,H)*.009+'" fill="white" stroke="#0a9"/>').join(''):''
  $('tip').textContent=outline?($('auto').checked?'已框选纸张 · 保持稳定':'自动裁边已关闭 · 将保留全图'):'请将纸张四角放进画面'
- $('snap').disabled=false
+ $('snap').disabled=capturing
  loop=setTimeout(()=>live(id),110)
 }
 async function openCamera(){
  stopCamera()
  if(!navigator.mediaDevices?.getUserMedia){$('cam').click();return}
- let id=session;dialog.showModal();$('tip').textContent='正在打开相机…';loadEngine()
+ let id=session;counter();dialog.showModal();$('tip').textContent='正在打开相机…';loadEngine()
  try{
   let src=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false})
   if(id!==session){src.getTracks().forEach(t=>t.stop());return}
   stream=src;video.srcObject=src;await video.play();live(id)
- }catch(e){if(id===session){stopCamera();say('无法启动实时取景，请允许相机权限或使用系统相机。')}}
+ }catch(e){if(id===session){finishBatch();say('无法启动实时取景，请允许相机权限或使用系统相机。')}}
 }
 $('launch').onclick=openCamera
 $('flip').onclick=()=>{front=!front;openCamera()}
-$('closeCam').onclick=stopCamera
-dialog.oncancel=e=>{e.preventDefault();stopCamera()}
+
+async function finishBatch(){
+ if(finishing)return
+ stopCamera()
+ if(!queue.length)return
+ finishing=true
+ let items=queue;queue=[]
+ try{
+  await busy(async()=>{
+   let failed=0
+   for(let [i,item] of items.entries()){
+    say('正在处理第 '+(i+1)+' / '+items.length+' 页…')
+    $('status').textContent='正在处理第 '+(i+1)+' / '+items.length+' 页，请勿关闭'
+    try{
+     let blob=await item.blob
+     if(!blob)throw Error('capture failed')
+     let img=new Image()
+     img.src=await new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(blob)})
+     await img.decode()
+     let q=null,result=img
+     try{if(item.on){q=await scan(img)||item.preview;if(q)result=await warp(img,q)}}catch{q=null}
+     idx=pages.push({img:result,source:img,original:img,corners:q,status:q?'已自动校正 · 可微调':'已保留全图 · 可手动校正',mode:0,tune:[0,0,0]})-1
+    }catch{failed++}
+   }
+   say(failed?failed+' 页读取失败，请检查后补拍':'已添加 '+items.length+' 页 · 可继续拍摄或导出 PDF')
+  })
+ }finally{finishing=false;window.scrollTo(0,0)}
+}
+$('done').onclick=$('closeCam').onclick=finishBatch
+dialog.oncancel=e=>{e.preventDefault();finishBatch()}
 window.addEventListener('pagehide',stopCamera)
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)stopCamera()})
-$('snap').onclick=()=>busy(async()=>{
- let W=video.videoWidth,H=video.videoHeight,k=Math.min(1,2400/Math.max(W,H)),c=canvas(Math.round(W*k),Math.round(H*k)),on=$('auto').checked
- let preview=outline?.map(([x,y])=>[x*c.width/W,y*c.height/H])
- c.getContext('2d').drawImage(video,0,0,c.width,c.height);stopCamera();say('正在校正纸张…')
- let img=await encode(c),q=on?await scan(img):null
- if(on&&preview&&!q)q=preview
- let result=q?await warp(img,q):img
- idx=pages.push({img:result,source:img,original:img,corners:q,status:q?'已按取景范围校正 · 可微调':'已保留全图 · 可手动校正',mode:0,tune:[0,0,0]})-1
- say('');window.scrollTo(0,0)
-})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)finishBatch()})
+$('snap').onclick=()=>{
+ if(capturing||!stream||video.readyState<2)return
+ capturing=true;$('snap').disabled=true
+ try{
+  let W=video.videoWidth,H=video.videoHeight,k=Math.min(1,2400/Math.max(W,H)),c=canvas(Math.round(W*k),Math.round(H*k))
+  c.getContext('2d').drawImage(video,0,0,c.width,c.height)
+  let t=canvas(Math.round(W*130/Math.max(W,H)),Math.round(H*130/Math.max(W,H)))
+  t.getContext('2d').drawImage(c,0,0,t.width,t.height)
+  let preview=outline?.map(([x,y])=>[x*c.width/W,y*c.height/H])
+  let blob=new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.96))
+  queue.push({blob,preview,on:$('auto').checked,thumb:t.toDataURL('image/jpeg',.8)})
+  counter()
+  $('scene').classList.add('flash')
+ }catch{$('total').textContent='拍摄失败，请重试'}
+ finally{setTimeout(()=>{capturing=false;$('scene').classList.remove('flash')},300)}
+}
 if(location.protocol!=='file:')loadEngine()
 </script></html>
