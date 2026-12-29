@@ -1,0 +1,173 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>雪人扫描 · SnowmanLab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:18px;background:#f3f6f7;color:#152e36;font:15px system-ui}header,section,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}b{font-size:19px}small,p{color:#60757b}main,aside{background:white;border:1px solid #dfe7ea;border-radius:20px;padding:16px;min-width:0}article{display:grid;grid-template-columns:1fr 280px;gap:16px}button,select,input,label{font:inherit;color:inherit;background:#edf3f4;border:none;border-radius:11px;padding:11px;cursor:pointer;min-width:0;text-align:center}button:hover,label:hover{filter:brightness(.94)}.go{background:#007c70;color:white;font-weight:600}button:disabled{opacity:.45}#stage{display:grid;place-items:center;min-height:340px;padding:16px;background:radial-gradient(#cedcde .8px,transparent 1px) 0 0/16px 16px,#f2f7f7;border-radius:14px;text-align:center}canvas{max-width:100%;max-height:54vh;touch-action:none;box-shadow:0 4px 16px #173a4222}section{margin-top:14px}section>*{flex:1}aside>*{width:100%;margin-bottom:12px}aside small{display:block;text-align:center}h3{margin:4px 0 14px}nav{overflow:auto;flex-wrap:nowrap;margin:14px 0}nav button{padding:5px;border:2px solid transparent;flex:none;font-size:12px}nav img{display:block;width:52px;height:60px;object-fit:contain}nav .current{border-color:teal}footer{justify-content:center;font-size:14px;gap:6px;margin-top:12px}footer>*{padding:9px} [hidden]{display:none!important} #msg{text-align:center;color:#00665d} @media(max-width:720px){article{display:block}aside{margin-top:14px}body{padding:10px}main{padding:10px}header{margin:8px 4px 16px}#stage{min-height:270px}aside{padding:12px}}
+
+#mode{position:relative;display:flex;overflow-x:auto;gap:7px;padding:12px 0 7px;scrollbar-width:thin;scrollbar-color:#86b9ae transparent}
+#mode button{background:#f3f6f7;font-size:12px;flex:none;width:92px;padding:5px 2px;border:2px solid transparent}
+#mode canvas{width:74px;height:68px;object-fit:contain;display:block;margin:0 auto 5px;box-shadow:none;touch-action:auto}
+#mode [aria-pressed=true]{border-color:#008779;color:#006359;background:#e2f6f0;font-weight:bold}
+details{border-bottom:1px solid #e1eaeb;padding:8px 0}summary{cursor:pointer;color:#006a60;font-weight:600;font-size:14px}
+.tune{display:flex;align-items:center;gap:12px;padding:6px 0;background:none;font-size:14px}
+.tune input{flex:1;padding:0;accent-color:#007c70;height:25px}.tune output{width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#zero{flex:0 0 auto;font-size:13px}#msg{margin-top:8px}article{align-items:start}
+@media(max-width:720px){#view{max-height:40vh}#stage{min-height:180px}#mode button{width:82px}footer{margin-top:8px}}
+</style>
+<header><b>▣ 雪人扫描</b><small>SnowmanLab　·　本地处理</small></header>
+<article><main><div id="stage"><div id="empty">
+<svg width="142" height="130" viewBox="0 0 142 130"><rect x="35" y="16" width="79" height="103" rx="8" fill="#badfd8" transform="rotate(9 70 65)"/><rect x="29" y="10" width="80" height="105" rx="8" fill="white" stroke="#bfd3d4"/><path stroke="#87aaa9" stroke-width="5" d="M43 32h33M43 46h52M43 60h52M43 74h41M43 88h50"/><path stroke="#008679" stroke-width="3" fill="none" d="M12 32V7h22M106 7h22v25M12 96v25h22M106 121h22V96M4 66h133"/></svg>
+<h3>把纸张变成 PDF</h3><small>拍摄试卷、笔记，或一次选取多张照片</small></div><canvas hidden id="view"></canvas></div>
+<footer hidden id="edit"><button id="crop">四角校正</button><button id="rotate">↻ 旋转</button><button id="reset">还原</button></footer>
+<div id="panel" hidden><div id="mode" aria-label="滤镜"></div>
+<details><summary>手动调整</summary><label class="tune">亮度<input type="range" min="-60" max="60" id="t0"><output id="n0"></output></label><label class="tune">对比度<input type="range" min="-60" max="60" id="t1"><output id="n1"></output></label><label class="tune">锐度<input type="range" min="0" max="100" id="t2"><output id="n2"></output></label><section><small id="hint"></small><button id="zero">重置参数</button></section></details></div>
+<section><label class="go">拍照扫描<input hidden type=file accept="image/*" capture="environment" id="cam"></label><label>＋ 导入图片<input hidden type=file multiple accept="image/*" id="files"></label></section>
+<div id="msg" role=status></div></main>
+<aside><h3 id="count">文档 · 0 页</h3><nav id="strip"></nav><section id="order" hidden><button id="prev">前移</button><button id="next">后移</button><button id="del">删除</button></section>
+<input id="namebox" aria-label="文件名" placeholder="文档名称"><select id="paper"><option>A4 · 自动横竖</option><option>按图片比例</option></select><button class="go" id="save" disabled>导出 PDF</button><small>无水印 · 关闭网页前请先导出</small></aside></article>
+<script>
+const $=id=>document.getElementById(id),v=$('view'),ctx=v.getContext('2d',{willReadFrequently:true}),pages=[]
+let idx=-1,points=null,drag=-1
+const page=()=>pages[idx],say=t=>$('msg').textContent=t
+$('namebox').value='扫描件-'+new Date().toLocaleDateString('sv-SE')
+function paint(){
+ let p=page();if(!p)return
+ let a=p.img,w=v.width=a.width,h=v.height=a.height
+ ctx.drawImage(a,0,0)
+ if(points){
+ let r=11*w/v.getBoundingClientRect().width
+ ctx.beginPath();points.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();ctx.strokeStyle='#00b79c';ctx.lineWidth=r/4;ctx.stroke();ctx.rect(0,0,w,h);ctx.fillStyle='#13262f88';ctx.fill('evenodd')
+ for(let [x,y] of points){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle='white';ctx.fill();ctx.stroke()}return}
+ ctx.putImageData(filter(ctx.getImageData(0,0,w,h),p.mode,p.tune),0,0)
+}
+const modes=['自动优化','原图','增亮','增强并锐化','黑白','灰度','去阴影','省墨','纸张背景净白']
+const clamp=x=>Math.min(255,Math.max(0,x))
+// Estimate illumination from the 85th percentile in each tile, then interpolate.
+function illumination(l,w,h){
+ const size=Math.max(12,Math.round(Math.max(w,h)/25)),cols=Math.ceil(w/size),rows=Math.ceil(h/size),grid=new Float32Array(cols*rows),hist=new Uint32Array(256)
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  hist.fill(0);let n=0
+  for(let j=y*size;j<Math.min(h,(y+1)*size);j++)for(let i=x*size;i<Math.min(w,(x+1)*size);i++){hist[l[j*w+i]]++;n++}
+  let k=255,total=hist[k];while(total<n*.15)total+=hist[--k]
+  grid[y*cols+x]=Math.max(65,k)
+ }
+ return (x,y)=>{
+  let u=Math.max(0,(x+.5)/size-.5),t=Math.max(0,(y+.5)/size-.5),i=u|0,j=t|0,b=Math.min(cols-1,i+1),r=Math.min(rows-1,j+1)
+  u-=i;t-=j
+  return (grid[j*cols+i]*(1-u)+grid[j*cols+b]*u)*(1-t)+(grid[r*cols+i]*(1-u)+grid[r*cols+b]*u)*t
+ }
+}
+function filter(im,m,[bright,contrast,sharp]){
+ if(m===1&&!bright&&!contrast&&!sharp)return im
+ const {width:w,height:h,data:d}=im,l=new Uint8ClampedArray(w*h)
+ let colors=0
+ for(let i=0,k=0;i<l.length;i++,k+=4){
+  l[i]=.299*d[k]+.587*d[k+1]+.114*d[k+2]
+  if(Math.abs(d[k]-d[k+1])+Math.abs(d[k+1]-d[k+2])>52)colors++
+ }
+ let photo=colors>l.length*.28,local=[0,4,6,7,8].includes(m)&&!(m===0&&photo),bg=local?illumination(l,w,h):null
+ let gain=2**(contrast/70),amount=sharp/65+(m===3?.92:m===0?.37:0)
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+  let k=i*4,a=l[i],base=bg?bg(x,y):255,ratio=255/base,level=a*ratio
+  let edge=a-(l[x?i-1:i]+l[x<w-1?i+1:i]+l[y?i-w:i]+l[y<h-1?i+w:i])/4
+  let delta=amount*edge,scale=1,offset=0
+  switch(m){
+   case 0:scale=photo?1.09:1.16*(.2+.8*ratio);offset=photo?-6:-23;break
+   case 2:offset=55*(1-a/255);break
+   case 3:scale=1.36;offset=-29;break
+   case 4:scale=0;offset=level+delta+bright<(183+contrast*.45)?0:255;delta=0;break
+   case 5:scale=0;offset=a;break
+   case 6:scale=246/base;break
+   case 7:scale=0;offset=level>217?255:Math.min(255,70+.84*level+Math.max(0,-edge)*.45);break
+   case 8:scale=ratio*1.35;offset=-51;if(level>226&&Math.max(d[k],d[k+1],d[k+2])-Math.min(d[k],d[k+1],d[k+2])<30){scale=0;offset=255}break
+  }
+  for(let c=k;c<k+3;c++)d[c]=m===4?offset:clamp((d[c]*scale+offset+delta-128)*gain+128+bright)
+ }
+ return im
+}
+let cached=null,frame=0
+function controls(p){
+ $('panel').hidden=!!points
+ $('reset').textContent=points?'取消校正':'还原整页'
+ if(points)return
+ const bar=$('mode')
+ if(cached!==p.img){
+  cached=p.img;bar.replaceChildren()
+  let s=144/Math.max(cached.width,cached.height),c=canvas(Math.max(1,Math.round(cached.width*s)),Math.max(1,Math.round(cached.height*s))),x=c.getContext('2d',{willReadFrequently:true})
+  x.drawImage(cached,0,0,c.width,c.height)
+  modes.forEach((name,i)=>{
+   let b=document.createElement('button'),t=canvas(c.width,c.height)
+   t.getContext('2d').putImageData(filter(x.getImageData(0,0,c.width,c.height),i,[0,0,0]),0,0)
+   b.append(t,name);bar.append(b)
+   b.onclick=()=>{page().mode=i;controls(page());paint()}
+  })
+ }
+ Array.from(bar.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===p.mode)))
+ let active=bar.children[p.mode],left=active.offsetLeft
+ if(left<bar.scrollLeft||left+active.offsetWidth>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=left-(bar.clientWidth-active.offsetWidth)/2
+ p.tune.forEach((val,i)=>{$('t'+i).value=val;$('n'+i).textContent=val})
+ $('hint').textContent=p.mode===4?'黑白模式下，亮度和对比度调节黑白分界。':'调整仅作用于当前页'
+}
+for(let i=0;i<3;i++)$('t'+i).oninput=e=>{
+ page().tune[i]=Number(e.target.value);$('n'+i).textContent=e.target.value
+ cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(page()&&!points)paint()})
+}
+$('zero').onclick=()=>{page().tune=[0,0,0];controls(page());paint()}
+function refresh(){
+ let p=page(),s=$('strip');s.replaceChildren();$('empty').hidden=!!p;v.hidden=$('edit').hidden=$('order').hidden=!p
+ $('save').disabled=!p||!!points;$('count').textContent='文档 · '+pages.length+' 页'
+ $('prev').disabled=idx<=0;$('next').disabled=idx===pages.length-1
+ $('crop').textContent=points?'确认校正':'四角校正'
+ for(let id of ['rotate','mode','order','strip','files','cam'])$(id).inert=!!points
+ $('files').disabled=$('cam').disabled=!!points
+ if(!p){$('panel').hidden=true;cached=null;return}
+ controls(p);paint()
+ pages.forEach((q,i)=>{let b=document.createElement('button'),img=new Image();img.src=q.img.src;b.append(img,''+(i+1));b.className=i===idx?'current':'';b.onclick=()=>{idx=i;refresh()};s.append(b)})
+ s.scrollLeft=Math.max(0,idx*76-s.clientWidth/2+38)
+}
+function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+async function encode(c){let a=new Image();a.src=c.toDataURL('image/jpeg',.96);await a.decode();return a}
+async function busy(fn){document.querySelector('article').inert=true;try{await fn()}catch(e){say('处理失败，请尝试较小的 JPG 或 PNG 图片');console.error(e)}finally{document.querySelector('article').inert=false;refresh()}}
+$('files').onchange=$('cam').onchange=e=>busy(async()=>{
+ let list=[...e.target.files],bad=0;e.target.value=''
+ for(let f of list){say('正在导入 '+f.name);let url=URL.createObjectURL(f)
+ try{let a=new Image();a.src=url;await a.decode();let k=Math.min(1,2400/Math.max(a.width,a.height)),c=canvas(Math.max(1,a.width*k),Math.max(1,a.height*k)),x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.drawImage(a,0,0,c.width,c.height);let img=await encode(c);idx=pages.push({img,original:img,mode:0,tune:[0,0,0]})-1}catch{bad++}finally{URL.revokeObjectURL(url)}}
+ say(bad?bad+' 张无法读取，请转为 JPG 后重试':'')
+})
+
+$('rotate').onclick=()=>busy(async()=>{let a=page().img,c=canvas(a.height,a.width),x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(a,0,0);page().img=await encode(c)})
+$('reset').onclick=()=>{if(!points){page().img=page().original;page().mode=1;page().tune=[0,0,0]}points=null;say('');refresh()}
+for(let [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{let p=pages.splice(idx,1)[0];pages.splice(idx+=d,0,p);refresh()}
+$('del').onclick=()=>{pages.splice(idx,1);idx=Math.min(idx,pages.length-1);refresh()}
+function pos(e){let r=v.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*v.width,Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*v.height]}
+const dist=([x,y],[a,b])=>Math.hypot(x-a,y-b)
+v.onpointerdown=e=>{if(!points)return;v.setPointerCapture(e.pointerId);let ds=points.map(p=>dist(p,pos(e)));drag=ds.indexOf(Math.min(...ds));v.onpointermove(e)}
+v.onpointermove=e=>{if(points&&drag>=0){points[drag]=pos(e);paint()}}
+v.onlostpointercapture=()=>drag=-1
+$('crop').onclick=()=>busy(async()=>{
+ if(!points){let w=v.width,h=v.height;points=[[.04*w,.04*h],[.96*w,.04*h],[.96*w,.96*h],[.04*w,.96*h]];say('拖动四角对齐纸张，点“还原”取消');return}
+ for(let i=0;i<4;i++){let [x,y]=points[i],[a,b]=points[(i+1)%4],[c,d]=points[(i+2)%4];if((a-x)*(d-y)-(b-y)*(c-x)<100||dist([x,y],[a,b])<10)return say('请按顺时针排列四角，避免交叉')}
+ let [A,B,C,D]=points,w=Math.round(Math.max(dist(A,B),dist(C,D))),h=Math.round(Math.max(dist(A,D),dist(B,C))),out=canvas(w,h),o=out.getContext('2d'),im=o.createImageData(w,h)
+ ctx.drawImage(page().img,0,0);let src=ctx.getImageData(0,0,v.width,v.height).data
+ let [a,b]=A,[c,d]=B,[f,g]=C,[j,k]=D,X=a-c+f-j,Y=b-d+g-k,det=(c-f)*(k-g)-(j-f)*(d-g),m=(X*(k-g)-Y*(j-f))/det,n=((c-f)*Y-(d-g)*X)/det
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ let u=(x+.5)/w,t=(y+.5)/h,z=1+m*u+n*t,s=Math.min(v.width-1,Math.floor((a+(c-a+m*c)*u+(j-a+n*j)*t)/z)),r=Math.min(v.height-1,Math.floor((b+(d-b+m*d)*u+(k-b+n*k)*t)/z))
+ for(let l=0;l<4;l++)im.data[4*(y*w+x)+l]=src[4*(r*v.width+s)+l]}
+ o.putImageData(im,0,0);page().img=await encode(out);points=null;say('')
+})
+$('save').onclick=()=>busy(async()=>{
+ let parts=[],offset=[0],len=0,old=idx
+ function add(s){parts.push(s);len+=s.length}
+ function obj(i,s){offset[i]=len;add(i+' 0 obj\n'+s+'\nendobj\n')}
+ add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>3+i*3+' 0 R').join(' ')+'] >>')
+ try{for(idx=0;idx<pages.length;idx++){
+ say('正在生成第 '+(idx+1)+' 页');paint()
+ let jpg=new Uint8Array(await (await new Promise(r=>v.toBlob(r,'image/jpeg',.92))).arrayBuffer()),w=v.width,h=v.height,W=w>h?842:595,H=w>h?595:842,k=Math.min(W/w,H/h),x=w*k,y=h*k,i=3+idx*3
+ if($('paper').selectedIndex){W=x;H=y}
+ let op='q '+x.toFixed(4)+' 0 0 '+y.toFixed(4)+' '+((W-x)/2).toFixed(4)+' '+((H-y)/2).toFixed(4)+' cm /I Do Q\n'
+ obj(i,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W.toFixed(4)+' '+H.toFixed(4)+'] /Resources << /XObject << /I '+(i+2)+' 0 R >> >> /Contents '+(i+1)+' 0 R >>')
+ obj(i+1,'<< /Length '+op.length+' >>\nstream\n'+op+'endstream')
+ offset[i+2]=len;add((i+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n')
+ }}finally{idx=old}
+ let start=len;add('xref\n0 '+offset.length+'\n0000000000 65535 f \n');offset.slice(1).forEach(n=>add(String(n).padStart(10,'0')+' 00000 n \n'));add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF')
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));link.download=($('namebox').value.trim().replace(/\.pdf$/i,'')||'扫描件')+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);say('PDF 已生成，请检查下载或保存到文件')
+})
+</script></html>
