@@ -1,21 +1,36 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>影像创作 · SnowmanLab</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/site.css"><script defer src="/assets/calendar.js"></script><script defer src="/assets/site.js"></script>
-<style>#stage{position:relative;background:#070b13;overflow:hidden;border-radius:14px}#stage img{display:block;margin:auto;width:100%;height:min(50vh,52vw);object-fit:contain}#stage img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut,50%))}#stage:after{content:"";position:absolute;inset:0 auto 0 var(--cut,50%);border-left:2px solid white}#stage input{opacity:0;position:absolute;inset:0;cursor:ew-resize;width:100%;height:100%;padding:0}#stage:focus-within{outline:2px solid var(--ink)}.cols input{width:100%;padding:0!important}output{color:var(--ink)}main.lab{padding-bottom:50px}</style></head>
-<body><div id="slbar"></div><main class="lab"><h1>影像创作</h1><div class="pane">
-<div class="flex"><input aria-label="打开照片" type="file" accept="image/*" id="file"><span class="muted" id="note">示例图片 · 选择照片在本机调色</span></div>
-<div id="stage"><img src="/cinema/hero-v2.webp" alt="原图"><img src="/cinema/hero-v2.webp" alt="调色效果"><input type="range" id="split" aria-label="调整前后分界线" value="50"></div>
-<p style="text-align:center">原图　←　拖动对比　→　调色后</p>
-<div class="cols"></div><div class="flex"><button class="primary" id="download">导出 PNG</button><button id="reset">重置</button><a class="act" href="/tools/#tool-8">裁剪与转格式 →</a><a class="act" href="/tools/#tool-9">查看 EXIF →</a></div></div></main>
-<script>
-const $=s=>document.querySelector(s),[base,after]=document.querySelectorAll('#stage img'),note=$('#note');
-let url;
-$('.cols').innerHTML=['亮度','对比度','饱和度'].map((s,i)=>'<label>'+s+' <output></output><input type="range" min="0" max="200" value="'+[110,120,60][i]+'"></label>').join('');
-let sliders=[...document.querySelectorAll('.cols input')];
-function adjust(){after.style.filter=sliders.map((s,i)=>{s.previousElementSibling.value=s.value+'%';return ['brightness','contrast','saturate'][i]+'('+s.value+'%)'}).join(' ')}
-$('.cols').oninput=adjust;adjust();
-$('#split').oninput=e=>$('#stage').style.setProperty('--cut',e.target.value+'%');
-$('#reset').onclick=()=>{sliders.forEach(s=>s.value=100);adjust()};
-$('#file').onchange=e=>{let f=e.target.files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);base.onload=()=>note.textContent=base.naturalWidth+' × '+base.naturalHeight+' px · 本地预览';base.onerror=()=>note.textContent='浏览器无法打开该图片';base.src=after.src=url};
-$('#download').onclick=()=>{let c=document.createElement('canvas'),g=c.getContext('2d');if(!base.naturalWidth||!('filter' in g)||base.naturalWidth*base.naturalHeight>36000000){note.textContent='请使用支持画布滤镜的浏览器及 3600 万像素以内的图片';return}
-c.width=base.naturalWidth;c.height=base.naturalHeight;g.filter=after.style.filter;g.drawImage(base,0,0);c.toBlob(b=>{if(!b){note.textContent='导出失败，请降低分辨率';return}let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='snowman-color.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})}
-</script></body></html>
+<title>影像创作 · Snowman Studio</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="studio.css">
+<script defer src="/assets/calendar.js"></script><script defer src="/assets/site.js"></script><script type="module" src="studio.js"></script></head>
+<body><div id="slbar"></div>
+<main>
+<nav><a href="#home" class="brand"><i data-i="iris"></i>Snowman Studio</a><div id="tabs"></div></nav>
+<section id="home">
+<div class="hero"><div><small>01　 /　 COLOR LAB</small><h1>影像创作</h1><p>从一张照片到一组分镜，在浏览器里完成。</p>
+<div class="row"><label class="btn hot"><i data-i="plus"></i>打开照片<input class="file" id="pick" type="file" accept="image/*"></label><a class="btn glass" id="try" href="#color">试用示例　↗</a></div></div><span class="stamp">◉　01　 /　山间晨雾</span></div>
+<div class="quick"></div>
+<div class="heading"><div><small>LOOKS　 /　 06</small><h2>调色预设</h2></div><p>选择风格，进入调色实验室</p></div>
+<div id="looks"></div>
+<div class="heading"><h2>常用工具</h2><a href="/tools/">全部工具 ↗</a></div><div class="row" id="other"></div>
+</section>
+<section id="color" hidden>
+<div class="heading"><h2>调色实验室</h2><div class="row"><label class="btn">打开照片<input type="file" class="file" id="file" accept="image/*"></label><button id="reset">重置</button><select id="format" aria-label="导出类型"><option>PNG</option><option>JPEG</option><option>WebP</option></select><button class="hot" id="download">导出图片</button></div></div>
+<div class="workspace"><div class="monitor">
+<div id="stage"><canvas id="raw"></canvas><canvas id="after"></canvas><div id="line"></div><input type="range" min="0" max="100" value="35" id="split" aria-label="原图对比分界线"></div>
+<div class="between"><span id="note" role="status">打开本地图片或选择示例</span><button id="hold">按住看原图</button></div>
+<div class="box scope"><div class="between"><strong>示波器</strong><select id="scope" aria-label="示波器"><option>亮度直方图</option><option>RGB 波形</option><option>矢量示波器</option></select></div><canvas id="chart" width="800" height="180"></canvas></div>
+</div>
+<aside class="box">
+<div class="between"><strong>风格</strong><select id="style" aria-label="调色预设"></select></div>
+<div id="controls"></div>
+<div class="row"><button id="save">保存预设</button><button id="load">读取预设</button><button id="json">导出 JSON</button><label class="btn">导入 JSON<input class="file" type="file" id="import" accept=".json"></label></div>
+</aside></div>
+<p>拖动白线对比原图和调色效果。预览使用缩略图，导出按原尺寸处理，最多 3600 万像素。调色数据仅在本机处理，保存预设时不包含外部 LUT。</p>
+</section>
+<section id="video" hidden><div class="heading"><h2>视频分析与分镜</h2><div class="row"><button id="demo">试用示例</button><label class="btn hot">选择视频<input class="file" type="file" id="movie" accept="video/*,.mkv,.mov,.m4v"></label></div></div>
+<div class="workspace"><div><div class="screen"><video controls playsinline preload="auto" id="player" hidden></video><button id="playDemo"><span>▶　播放分镜示例</span><small>落日飞鸟　 /　 00:03</small></button></div><div class="between"><span id="movieName">打开视频以查看参数</span><button id="still" disabled>截取当前帧</button></div></div><div class="box" id="facts">支持 MP4、MOV、MKV 和 WebM 参数分析。预览和截帧需要浏览器支持相应编码。</div></div>
+<div class="box space"><div class="row"><label>每隔 <input type="number" id="interval" min=".1" step=".1" value="5"> 秒</label><label>每行 <select id="columns"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select> 张</label><button class="hot" id="extract" disabled>生成分镜</button><button id="stop" hidden>取消</button><button id="sheet" disabled>下载长图</button><button id="zip" disabled>打包 ZIP</button></div>
+<p role="status" id="vnote">从第 0 秒开始，最多提取 120 帧。分镜图保留画面比例，ZIP 包含独立 JPEG 和时间表。</p><div id="frames"></div></div></section>
+<section id="calc" hidden><div class="heading"><h2>摄影计算器</h2><p>输入参数，即时计算</p></div><div id="math"></div></section>
+<section id="links" hidden><div class="heading"><h2>创作素材导航</h2><input id="query" placeholder="搜索平台、类型或用途" type="search" aria-label="搜索素材"></div><div class="row" id="filters"></div><p>收藏保存在此浏览器。下载前请核对素材详情页的使用和署名要求。</p><div id="catalog"></div></section>
+<footer class="between"><span>Snowman Studio　/　1.0　 ·　 媒体仅在本机处理</span><div class="row"><a href="sources.txt" target="_blank">示例图来源</a><a href="lib/licenses.txt" target="_blank">开源许可</a></div></footer>
+</main></body></html>
